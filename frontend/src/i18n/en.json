@@ -312,6 +312,8 @@
     "eraBody": "In its own era each system applies that season's exact historical rules. Outside it, AlterF1 keeps the system's share of counted results: the 1961 system counts the best 11 of 16, so in 2021's 22 races it counts the best 15.",
     "constructorsHeading": "Constructors' championship",
     "constructorsBody": "Constructors follow the rules of the selected points system: in its own era each system applies that season's historical constructors' rules — including the 1958–78 rule where only each team's best-placed car scored — and outside it its canonical rules. Teams are grouped by chassis and engine (for example Cooper-Climax and Cooper-Maserati are scored separately), just as in the official championship. Because the constructors' championship began in 1958, earlier seasons are shown as an alternative calculation.",
+    "profilesHeading": "Drivers and circuits",
+    "profilesBody": "Every driver has a profile with career totals, teams by season and a table of how many titles they would have won under each of the five systems. Each system is scored for every season with the default \"Historical\" preset and no scenario, and only seasons with a decided champion count. Circuit pages list the facts, every Grand Prix winner (shared 1950s wins show both drivers), the drivers and teams with most wins there, and every layout used, with the years it was raced.",
     "notesHeading": "Why some points look unusual",
     "halfPointsHeading": "Half points",
     "halfPointsBody": "Races cut short (Belgium 2021, Spain 1975, Australia 1991) paid half points. The default \"Historical\" package applies them under every system, so under 1991 rules fourth place is worth 1.5 and sixth 0.5. Choose \"Pure\" in the scenario panel to turn them off.",
@@ -324,7 +326,7 @@
     "ineligibleHeading": "Drivers who could not score",
     "ineligibleBody": "F2 cars (1958, 1967, 1969), unregistered second cars (1984, 1987) and post-race penalties are read from the real results and applied the same way under every system.",
     "dataHeading": "Data",
-    "dataBody": "Results come from F1DB, used under the Creative Commons Attribution 4.0 licence. AlterF1 is an independent project and is not associated with Formula 1.",
+    "dataBody": "Results and circuit layout drawings come from F1DB, used under the Creative Commons Attribution 4.0 licence; the drawings are recoloured to match the site. AlterF1 is an independent project and is not associated with Formula 1.",
     "dataLink": "F1DB on GitHub"
   },
   "driversIndex": {
@@ -431,7 +433,7 @@
     "loadError": "Could not load circuit details."
   },
   "footer": {
-    "dataPrefix": "Data: ",
+    "dataPrefix": "Data and circuit drawings: ",
     "f1dbName": "F1DB",
     "licenseSuffix": " (CC BY 4.0)"
   }
