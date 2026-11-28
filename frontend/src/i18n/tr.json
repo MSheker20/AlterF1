@@ -312,6 +312,8 @@
     "eraBody": "Kendi döneminde her sistem o sezonun birebir tarihi kurallarını uygular. Dönemi dışında AlterF1 sayılan sonuçların oranını korur: 1961 sistemi 16 yarıştan en iyi 11'ini sayar, bu yüzden 2021'in 22 yarışında en iyi 15'ini sayar.",
     "constructorsHeading": "Takımlar şampiyonası",
     "constructorsBody": "Takımlar şampiyonası seçilen puan sisteminin kurallarını izler: her sistem kendi döneminde o sezonun gerçek takım kurallarını — 1958–78 arasında her yarışta takımın sadece en iyi aracının puan alması dahil — dönemi dışında ise kanonik kurallarını uygular. Takımlar gerçek şampiyonadaki gibi şasi ve motor bileşimiyle gruplanır (örneğin Cooper-Climax ile Cooper-Maserati ayrı sayılır). Takımlar şampiyonası 1958'de başladığı için daha önceki sezonlar alternatif hesaplama olarak gösterilir.",
+    "profilesHeading": "Pilotlar ve pistler",
+    "profilesBody": "Her pilotun bir profili var: kariyer özeti, sezonlara göre takımları ve beş sistemin her birinde kaç şampiyonluk kazanacağını gösteren tablo. Her sistem her sezon için varsayılan \"Tarihe sadık\" paketle ve senaryosuz hesaplanır; yalnızca şampiyonu belli olmuş sezonlar sayılır. Pist sayfalarında pistin bilgileri, her Grand Prix'nin kazananı (1950'lerin paylaşılan galibiyetlerinde iki pilot birlikte), orada en çok kazanan pilot ve takımlar ve kullanılan her pist düzeni, koşulduğu yıllarla birlikte yer alır.",
     "notesHeading": "Bazı puanlar neden alışılmadık",
     "halfPointsHeading": "Yarım puan",
     "halfPointsBody": "Kısa kalan yarışlar (2021 Belçika, 1975 İspanya, 1991 Avustralya) yarım puan verdi. Varsayılan \"Tarihe sadık\" paket bunu her sistemde uygular; 1991 kurallarıyla 4.lük 1,5, 6.lık 0,5 puan olur. Senaryo panelinde \"Saf sistem\"i seçerek kapatabilirsin.",
@@ -324,7 +326,7 @@
     "ineligibleHeading": "Puan alamayan pilotlar",
     "ineligibleBody": "F2 araçları (1958, 1967, 1969), kayıt dışı ikinci araçlar (1984, 1987) ve yarış sonrası cezalar gerçek sonuçlardan okunur ve her sistemde aynen uygulanır.",
     "dataHeading": "Veri",
-    "dataBody": "Sonuçlar F1DB'den alınıyor ve Creative Commons Atıf 4.0 lisansıyla kullanılıyor. AlterF1 bağımsız bir projedir, Formula 1 ile bir bağlantısı yoktur.",
+    "dataBody": "Sonuçlar ve pist düzeni çizimleri F1DB'den alınıyor ve Creative Commons Atıf 4.0 lisansıyla kullanılıyor; çizimler sitenin renklerine göre boyanıyor. AlterF1 bağımsız bir projedir, Formula 1 ile bir bağlantısı yoktur.",
     "dataLink": "GitHub'da F1DB"
   },
   "driversIndex": {
@@ -431,7 +433,7 @@
     "loadError": "Pist bilgileri yüklenemedi."
   },
   "footer": {
-    "dataPrefix": "Veri: ",
+    "dataPrefix": "Veri ve pist çizimleri: ",
     "f1dbName": "F1DB",
     "licenseSuffix": " (CC BY 4.0)"
   }

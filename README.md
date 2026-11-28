@@ -35,6 +35,12 @@ The home page lists every season where the champion changes.
   scenario can be shared.
 - **Compare and progression:** a matrix of every system side by side, and a points-by-round chart
   that marks the race where the title was decided.
+- **Driver profiles:** career totals, teams by season and how many titles the driver would have won
+  under each system (Ayrton Senna: 3 under the 1961 rules, 2 under every other system).
+- **Circuit pages:** facts, every Grand Prix winner (shared 1950s wins included), most successful
+  drivers and teams, and the history of layouts, drawn from F1DB's circuit maps in the site's colours.
+- **Search:** a header search box finds any driver or circuit; driver names and race codes across
+  the site link to their pages.
 - **English and Turkish** (`/` and `/tr`), with a preview image for every shared season link.
 - **Tested against history:** under its own era's system, every season reproduces the real
   drivers' standings (1950–today) and the real constructors' champion (1958–today).
@@ -53,9 +59,9 @@ The home page lists every season where the champion changes.
 .
 ├── backend/              # Spring Boot API and scoring engine
 ├── frontend/             # React + Vite web app
-├── infra/                # Docker Compose, F1DB loader, env template
+├── infra/                # Docker Compose, F1DB loader and layout sync, env template
 ├── docs/                 # README images
-└── .github/workflows/    # CI (backend, frontend, end-to-end)
+└── .github/workflows/    # CI (backend, frontend, end-to-end) and the weekly F1DB update
 ```
 
 ## Run locally
@@ -109,9 +115,14 @@ Set `E2E_BASE_URL` to run the end-to-end suite against another URL (default `htt
 | `GET /api/v1/seasons/{year}/constructors` | Constructors' standings (same shape, plus team rules) |
 | `GET /api/v1/seasons/{year}/constructors/compare` | Constructors ranked under every system |
 | `GET /api/v1/seasons/{year}/constructors/progression` | Constructors' points by round |
+| `GET /api/v1/drivers` | Every driver who started a Grand Prix (search and index) |
+| `GET /api/v1/drivers/{id}` | Driver profile with titles under every system |
+| `GET /api/v1/circuits` | Every circuit that held a Grand Prix |
+| `GET /api/v1/circuits/{id}` | Circuit facts, winners, top drivers and teams, layouts |
 | `GET /og/season/{year}.png` | Preview image for a shared season |
 
-Query parameters: `system`, `preset` (`historical` \| `pure` \| `all`), `exclude`, `skip`,
+Driver and circuit ids are F1DB ids (`ayrton-senna`, `monza`). The standings query parameters
+below apply to the season endpoints: `system`, `preset` (`historical` \| `pure` \| `all`), `exclude`, `skip`,
 `sprint`, `fl`, and for a custom system `custom`, `customFl`, `customSprint`, `customBest`.
 Errors use RFC 9457 Problem Details (`application/problem+json`).
 
@@ -120,9 +131,16 @@ Errors use RFC 9457 Problem Details (`application/problem+json`).
 The pinned F1DB release and its SHA-256 checksum are in `infra/f1db/f1db.env`. On
 `docker compose up`, the one-shot `f1db-loader` service downloads the PostgreSQL dump, checks it
 against the checksum, caches it and loads it into the `f1db` schema (skipped if that version is
-already loaded). To upgrade, change `F1DB_VERSION` and `F1DB_SHA256`. The `F1DB update` workflow
-does this every Monday: when a new release is out it pins it and opens a pull request, and CI runs
-the historical-accuracy tests against the new data before anyone merges.
+already loaded). To upgrade, change `F1DB_VERSION` and `F1DB_SHA256`, then refresh the circuit
+drawings:
+
+```bash
+node infra/f1db/sync-circuit-layouts.mjs
+```
+
+The `F1DB update` workflow does all of this every Monday: when a new release is out it pins it,
+refreshes the drawings and opens a pull request, and CI runs the historical-accuracy tests against
+the new data before anyone merges.
 
 The backend reads through the read-only `alterf1_ro` role; Flyway uses the owner role to manage
 the `alterf1` schema of views.
