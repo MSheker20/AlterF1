@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by f1db-update.yml on its branch (PRs opened with GITHUB_TOKEN trigger nothing).
+  workflow_dispatch:
 
 permissions:
   contents: read
