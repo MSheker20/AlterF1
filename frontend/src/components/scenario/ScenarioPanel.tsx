@@ -309,11 +309,11 @@ export function ScenarioPanel({
       }
 
   const backdropClass = isDesktop
-    ? 'fixed inset-x-0 bottom-0 top-[61px] z-20 bg-black/55'
+    ? 'fixed inset-x-0 bottom-0 top-[var(--season-header-h,61px)] z-20 bg-black/55'
     : 'fixed inset-0 z-40 bg-black/65'
 
   const panelClass = isDesktop
-    ? 'fixed bottom-0 right-0 top-[61px] z-[25] flex w-[400px] max-w-full flex-col border-l border-border bg-surface shadow-2xl'
+    ? 'fixed bottom-0 right-0 top-[var(--season-header-h,61px)] z-[25] flex w-[400px] max-w-full flex-col border-l border-border bg-surface shadow-2xl'
     : 'fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-2xl border-t border-border bg-surface shadow-2xl'
 
   return (

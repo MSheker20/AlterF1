@@ -35,9 +35,36 @@ const ENTRANTS: EntrantSummary[] = [
 ]
 
 const RACES: RaceSummary[] = [
-  { round: 1, grandPrixId: 'bahrain', code: 'BHR', date: '2023-03-05', sprint: false, skipped: false },
-  { round: 4, grandPrixId: 'azerbaijan', code: 'AZE', date: '2023-04-30', sprint: true, skipped: false },
-  { round: 5, grandPrixId: 'miami', code: 'MIA', date: '2023-05-07', sprint: false, skipped: false },
+  {
+    round: 1,
+    grandPrixId: 'bahrain',
+    circuitId: 'bahrain',
+    circuitLayoutId: 'bahrain-1',
+    code: 'BHR',
+    date: '2023-03-05',
+    sprint: false,
+    skipped: false,
+  },
+  {
+    round: 4,
+    grandPrixId: 'azerbaijan',
+    circuitId: 'baku',
+    circuitLayoutId: 'baku-1',
+    code: 'AZE',
+    date: '2023-04-30',
+    sprint: true,
+    skipped: false,
+  },
+  {
+    round: 5,
+    grandPrixId: 'miami',
+    circuitId: 'miami',
+    circuitLayoutId: 'miami-1',
+    code: 'MIA',
+    date: '2023-05-07',
+    sprint: false,
+    skipped: false,
+  },
 ]
 
 const RULES_2010: RulesSummary = {

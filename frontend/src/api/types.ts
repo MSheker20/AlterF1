@@ -58,11 +58,15 @@ export interface RulesSummary {
 export interface RaceSummary {
   round: number
   grandPrixId: string
+  circuitId: string
+  circuitLayoutId: string
   code: string
   date: string
   sprint: boolean
   skipped: boolean
 }
+
+export type RaceInfo = RaceSummary
 
 export interface EntrantSummary {
   driverId: string
@@ -70,6 +74,7 @@ export interface EntrantSummary {
   driverCode: string
   constructorId: string
   constructorName: string
+  engineManufacturerId?: string | null
   excluded: boolean
 }
 
@@ -288,6 +293,155 @@ export interface ConstructorProgressionResponse {
   races: ProgressionRace[]
   teams: ProgressionTeam[]
   clinch: ConstructorClinchInfo | null
+}
+
+// ---- drivers & circuits (Dilim 7) ----
+
+export interface DriverListItem {
+  id: string
+  name: string
+  lastName: string
+  abbreviation: string | null
+  nationalityCountryId: string | null
+  nationalityAlpha2: string | null
+  firstYear: number
+  lastYear: number
+  championships: number
+}
+
+export type DriverSummary = DriverListItem
+
+export interface DriverCareerStats {
+  championships: number
+  raceStarts: number
+  wins: number
+  podiums: number
+  poles: number
+  fastestLaps: number
+  points: number
+}
+
+export interface DriverSeasonConstructor {
+  id: string
+  name: string
+}
+
+export interface DriverSeasonEntry {
+  year: number
+  constructors: DriverSeasonConstructor[]
+}
+
+export interface DriverSystemChampionship {
+  /** Backend ScoringSystem enum name (S1950..S2010) or plain id (1950..2010). */
+  system: string
+  count: number
+  years: number[]
+}
+
+export interface DriverProfileResponse {
+  id: string
+  name: string
+  firstName: string
+  lastName: string
+  fullName: string
+  abbreviation: string | null
+  permanentNumber: string | null
+  dateOfBirth: string | null
+  dateOfDeath: string | null
+  placeOfBirth: string | null
+  nationalityCountryId: string | null
+  nationalityAlpha2: string | null
+  nationalityName: string | null
+  career: DriverCareerStats
+  seasons: DriverSeasonEntry[]
+  realChampionshipYears: number[]
+  championshipsBySystem: DriverSystemChampionship[]
+}
+
+export type CircuitType = 'RACE' | 'ROAD' | 'STREET'
+export type CircuitDirection = 'CLOCKWISE' | 'ANTI_CLOCKWISE'
+
+export interface CircuitListItem {
+  id: string
+  name: string
+  placeName: string | null
+  countryId: string | null
+  countryAlpha2: string | null
+  type: CircuitType | string | null
+  totalRacesHeld: number
+  firstYear: number
+  lastYear: number
+  layoutId: string | null
+}
+
+export interface CircuitLayoutSummary {
+  id: string
+  length: number | null
+  turns: number | null
+  years: number[]
+  raceCount: number
+}
+
+export interface CircuitLayoutsManifest {
+  f1dbVersion: string
+  viewBox: string
+  strokeWidth: number
+  viewBoxes?: Record<string, string>
+  layouts: Record<string, string>
+}
+
+export interface CircuitRaceWinner {
+  driverId: string
+  driverName: string
+}
+
+export interface CircuitRaceConstructor {
+  id: string
+  name: string
+}
+
+export interface CircuitRaceEntry {
+  year: number
+  round: number
+  grandPrixId: string
+  grandPrixName: string
+  layoutId: string | null
+  winner: CircuitRaceWinner | null
+  coWinners: CircuitRaceWinner[]
+  winnerConstructor: CircuitRaceConstructor | null
+}
+
+export interface CircuitTopDriver {
+  driverId: string
+  driverName: string
+  wins: number
+}
+
+export interface CircuitTopConstructor {
+  id: string
+  name: string
+  wins: number
+}
+
+export interface CircuitDetailResponse {
+  id: string
+  name: string
+  fullName: string
+  previousNames: string | null
+  type: CircuitType | string | null
+  direction: CircuitDirection | string | null
+  placeName: string | null
+  countryId: string | null
+  countryAlpha2: string | null
+  countryName: string | null
+  length: number | null
+  turns: number | null
+  totalRacesHeld: number
+  currentLayoutId: string | null
+  layouts: CircuitLayoutSummary[]
+  races: CircuitRaceEntry[]
+  topDrivers: CircuitTopDriver[]
+  topConstructors: CircuitTopConstructor[]
 }
 
 export interface ProblemDetail {

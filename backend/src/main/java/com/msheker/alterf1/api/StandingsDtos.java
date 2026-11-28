@@ -23,13 +23,13 @@ public final class StandingsDtos {
      * @param sprint  the weekend also had a sprint race
      * @param skipped removed by the scenario (still listed, so the UI can toggle it back)
      */
-    public record RaceInfo(int round, String grandPrixId, String code, LocalDate date, boolean sprint,
-            boolean skipped) {
+    public record RaceInfo(int round, String grandPrixId, String circuitId, String circuitLayoutId, String code,
+            LocalDate date, boolean sprint, boolean skipped) {
     }
 
     /** Every driver who took part in the season, so a scenario can remove any of them. */
     public record Entrant(String driverId, String driverName, String driverCode, String constructorId,
-            String constructorName, boolean excluded) {
+            String constructorName, String engineManufacturerId, boolean excluded) {
     }
 
     public record FastestLapInfo(BigDecimal points, Integer maxPosition) {

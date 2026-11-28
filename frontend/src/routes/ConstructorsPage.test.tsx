@@ -65,8 +65,26 @@ const CONSTRUCTORS_1976_1961: ConstructorStandingsResponse = {
     bestResults: { type: 'halves', firstHalfRaces: 8, firstCount: 7, secondCount: 7 },
   },
   races: [
-    { round: 1, grandPrixId: 'brazil', code: 'BRA', date: '1976-01-25', sprint: false, skipped: false },
-    { round: 2, grandPrixId: 'south-africa', code: 'ZAF', date: '1976-03-06', sprint: false, skipped: false },
+    {
+      round: 1,
+      grandPrixId: 'brazil',
+      circuitId: 'interlagos',
+      circuitLayoutId: 'interlagos-1',
+      code: 'BRA',
+      date: '1976-01-25',
+      sprint: false,
+      skipped: false,
+    },
+    {
+      round: 2,
+      grandPrixId: 'south-africa',
+      circuitId: 'kyalami',
+      circuitLayoutId: 'kyalami-1',
+      code: 'ZAF',
+      date: '1976-03-06',
+      sprint: false,
+      skipped: false,
+    },
   ],
   entrants: [
     {
@@ -159,7 +177,16 @@ const CONSTRUCTORS_1955_1950: ConstructorStandingsResponse = {
     bestResults: { type: 'season', count: 5 },
   },
   races: [
-    { round: 1, grandPrixId: 'argentina', code: 'ARG', date: '1955-01-16', sprint: false, skipped: false },
+    {
+      round: 1,
+      grandPrixId: 'argentina',
+      circuitId: 'buenos-aires',
+      circuitLayoutId: 'buenos-aires-1',
+      code: 'ARG',
+      date: '1955-01-16',
+      sprint: false,
+      skipped: false,
+    },
   ],
   entrants: [
     {

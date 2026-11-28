@@ -16,6 +16,8 @@ public record SessionResult(
         int round,
         int raceId,
         String grandPrixId,
+        String circuitId,
+        String circuitLayoutId,
         LocalDate raceDate,
         boolean indy500,
         Session session,

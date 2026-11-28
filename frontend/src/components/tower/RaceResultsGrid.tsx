@@ -1,11 +1,15 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import type { RaceSummary } from '../../api/types'
+import { useLocalizedPath } from '../../i18n/useLocalizedPath'
+import { CircuitMap } from '../circuits/CircuitMap'
 
 interface RaceResultsGridProps {
   races: readonly RaceSummary[]
   results: readonly string[]
   variant?: 'table' | 'chips'
+  onNavigate?: () => void
 }
 
 function raceResultAria(
@@ -69,8 +73,10 @@ export function RaceResultsGrid({
   races,
   results,
   variant = 'table',
+  onNavigate,
 }: RaceResultsGridProps) {
   const { t } = useTranslation()
+  const { to } = useLocalizedPath()
 
   if (races.length === 0) {
     return null
@@ -88,17 +94,18 @@ export function RaceResultsGrid({
             ? `${race.round}. ${race.code} (${race.date}) — ${t('detail.raceSkippedSuffix')}`
             : `${race.round}. ${race.code} (${race.date})`
 
-          return (
-            <div
-              key={race.round}
-              title={title}
-              className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-[7px] border px-1 py-1.5 ${cellClass}`}
-            >
+          const content = (
+            <>
               <span
                 aria-hidden="true"
-                className={`text-[10px] font-bold uppercase leading-none tracking-[0.06em] ${gpClass}`}
+                className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase leading-none tracking-[0.06em] ${gpClass}`}
               >
-                {race.code}
+                <CircuitMap
+                  layoutId={race.circuitLayoutId}
+                  size={14}
+                  className="h-3.5 w-3.5 opacity-80"
+                />
+                <span>{race.code}</span>
               </span>
               <span aria-hidden="true" className="text-[13px] leading-tight tabular-nums">
                 {result === '' ? '—' : result}
@@ -106,6 +113,30 @@ export function RaceResultsGrid({
               <span className="sr-only">
                 {raceResultAria(t, race.round, race.code, result, race.skipped)}
               </span>
+            </>
+          )
+
+          if (race.circuitId) {
+            return (
+              <Link
+                key={race.round}
+                to={to(`/circuit/${race.circuitId}`)}
+                title={title}
+                onClick={onNavigate}
+                className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-[7px] border px-1 py-1.5 no-underline transition-colors hover:border-[#4b5563] ${cellClass}`}
+              >
+                {content}
+              </Link>
+            )
+          }
+
+          return (
+            <div
+              key={race.round}
+              title={title}
+              className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-[7px] border px-1 py-1.5 ${cellClass}`}
+            >
+              {content}
             </div>
           )
         })}
@@ -134,7 +165,29 @@ export function RaceResultsGrid({
                   race.skipped ? 'opacity-45 line-through' : ''
                 }`}
               >
-                {race.code}
+                {race.circuitId ? (
+                  <Link
+                    to={to(`/circuit/${race.circuitId}`)}
+                    onClick={onNavigate}
+                    className="inline-flex flex-col items-center gap-0.5 text-muted no-underline transition-colors hover:text-text hover:underline"
+                  >
+                    <CircuitMap
+                      layoutId={race.circuitLayoutId}
+                      size={16}
+                      className="h-4 w-4 opacity-75"
+                    />
+                    <span>{race.code}</span>
+                  </Link>
+                ) : (
+                  <span className="inline-flex flex-col items-center gap-0.5">
+                    <CircuitMap
+                      layoutId={race.circuitLayoutId}
+                      size={16}
+                      className="h-4 w-4 opacity-75"
+                    />
+                    <span>{race.code}</span>
+                  </span>
+                )}
               </th>
             ))}
           </tr>

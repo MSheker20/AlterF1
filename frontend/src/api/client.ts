@@ -16,6 +16,14 @@ export class ApiError extends Error {
   }
 }
 
+/** Retries once for transient failures, never for 4xx client errors (such as 404). */
+export function retryNonClientError(failureCount: number, error: unknown): boolean {
+  if (error instanceof ApiError && error.status >= 400 && error.status < 500) {
+    return false
+  }
+  return failureCount < 1
+}
+
 export async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const init: RequestInit | undefined = signal ? { signal } : undefined
   const res = await fetch(url, init)

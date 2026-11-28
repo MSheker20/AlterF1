@@ -56,7 +56,16 @@ const STANDINGS_1988_1991: StandingsResponse = {
     bestResults: { type: 'all' },
   },
   races: [
-    { round: 1, grandPrixId: 'brazil', code: 'BRA', date: '1988-04-03', sprint: false, skipped: false },
+    {
+      round: 1,
+      grandPrixId: 'brazil',
+      circuitId: 'jacarepagua',
+      circuitLayoutId: 'jacarepagua-1',
+      code: 'BRA',
+      date: '1988-04-03',
+      sprint: false,
+      skipped: false,
+    },
   ],
   entrants: [
     {

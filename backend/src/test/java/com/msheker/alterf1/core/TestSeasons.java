@@ -146,7 +146,8 @@ final class TestSeasons {
                 String abbr = e.driverId.substring(0, Math.min(3, e.driverId.length())).toUpperCase(Locale.ROOT);
                 int laps = e.position != null ? 50 : 0;
                 built.add(new SessionResult(
-                        year, round, raceId, grandPrixId, raceDate, indy500, session,
+                        year, round, raceId, grandPrixId, "circuit-" + round, "circuit-" + round + "-1", raceDate,
+                        indy500, session,
                         i + 1, e.position, e.positionText,
                         e.driverId, e.driverId, abbr,
                         e.constructorId, e.engineId,

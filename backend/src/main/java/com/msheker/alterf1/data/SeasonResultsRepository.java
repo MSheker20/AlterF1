@@ -23,7 +23,7 @@ public class SeasonResultsRepository {
     /** All Grand Prix and sprint results of a season, in round order. Empty for an unknown year. */
     public List<SessionResult> findBySeason(int year) {
         return jdbc.sql("""
-                SELECT year, round, race_id, grand_prix_id, race_date, indy500, session,
+                SELECT year, round, race_id, grand_prix_id, circuit_id, circuit_layout_id, race_date, indy500, session,
                        position_display_order, position_number, position_text,
                        driver_id, driver_name, driver_abbreviation, constructor_id, engine_manufacturer_id,
                        shared_car, fastest_lap, laps_completed, session_laps, session_scheduled_laps,
@@ -40,6 +40,8 @@ public class SeasonResultsRepository {
                         rs.getInt("round"),
                         rs.getInt("race_id"),
                         rs.getString("grand_prix_id"),
+                        rs.getString("circuit_id"),
+                        rs.getString("circuit_layout_id"),
                         rs.getObject("race_date", LocalDate.class),
                         rs.getBoolean("indy500"),
                         SessionResult.Session.valueOf(rs.getString("session")),
