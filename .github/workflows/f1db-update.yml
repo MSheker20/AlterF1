@@ -1,0 +1,109 @@
+name: F1DB update
+
+# Weekly check for a new F1DB release (PLAN.md §6, Dilim 7). When one exists, pin it in
+# infra/f1db/f1db.env (version + SHA-256 of the PostgreSQL zip) and open a pull request.
+# CI, including the historical-accuracy tests against the new data, runs on that branch;
+# merging stays a human decision.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1' # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: f1db-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check for a new release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          current=$(sed -n 's/^F1DB_VERSION=//p' infra/f1db/f1db.env)
+          latest=$(gh api repos/f1db/f1db/releases/latest --jq .tag_name)
+          if ! printf '%s' "$latest" | grep -Eq '^v[0-9]{4}\.[0-9]+\.[0-9]+$'; then
+            echo "Unexpected tag format: $latest" >&2
+            exit 1
+          fi
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "branch=f1db/$latest" >> "$GITHUB_OUTPUT"
+          if [ "$current" = "$latest" ]; then
+            echo "F1DB is up to date ($current)."
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --heads origin "f1db/$latest" >/dev/null; then
+            # A branch without an open PR means an earlier run failed after the push:
+            # fail loudly instead of skipping this release forever.
+            open=$(gh pr list --head "f1db/$latest" --state open --json number --jq length)
+            if [ "$open" = "0" ]; then
+              echo "Branch f1db/$latest exists but has no open pull request; delete the branch or open the PR, then re-run." >&2
+              exit 1
+            fi
+            echo "Pull request for f1db/$latest is already open; nothing to do."
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pin the new release
+        if: steps.check.outputs.update == 'true'
+        env:
+          LATEST: ${{ steps.check.outputs.latest }}
+        run: |
+          set -euo pipefail
+          url="https://github.com/f1db/f1db/releases/download/$LATEST/f1db-sql-postgresql.zip"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/f1db.zip" "$url"
+          unzip -tq "$RUNNER_TEMP/f1db.zip"
+          sha=$(sha256sum "$RUNNER_TEMP/f1db.zip" | cut -d' ' -f1)
+          printf 'F1DB_VERSION=%s\nF1DB_SHA256=%s\n' "$LATEST" "$sha" > infra/f1db/f1db.env
+          git diff
+
+      - uses: actions/setup-node@v5
+        if: steps.check.outputs.update == 'true'
+        with:
+          node-version: '26'
+
+      - name: Sync circuit layout drawings
+        if: steps.check.outputs.update == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node infra/f1db/sync-circuit-layouts.mjs
+
+      - name: Open the pull request
+        if: steps.check.outputs.update == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT: ${{ steps.check.outputs.current }}
+          LATEST: ${{ steps.check.outputs.latest }}
+          BRANCH: ${{ steps.check.outputs.branch }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git add infra/f1db/f1db.env frontend/public/circuits/layouts.json
+          git commit -m "chore(data): update F1DB to $LATEST"
+          git push origin "$BRANCH"
+          printf '%s\n\n%s\n' \
+            "Automated weekly F1DB update: $CURRENT → $LATEST ([release notes](https://github.com/f1db/f1db/releases/tag/$LATEST))." \
+            "CI runs the historical-accuracy tests against the new data. Merge only when they are green." \
+            > "$RUNNER_TEMP/pr-body.md"
+          gh pr create --base main --head "$BRANCH" \
+            --title "chore(data): update F1DB to $LATEST" \
+            --body-file "$RUNNER_TEMP/pr-body.md"
+          # Pull requests opened with GITHUB_TOKEN do not trigger pull_request workflows,
+          # so start CI on the branch explicitly (workflow_dispatch is allowed).
+          gh workflow run ci.yml --ref "$BRANCH"
