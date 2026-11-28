@@ -46,10 +46,21 @@ const STANDINGS_1988_1991: StandingsResponse = {
     bestResults: { type: 'all' },
   },
   races: [
-    { round: 1, grandPrixId: 'brazil', code: 'BRA', date: '1988-04-03', sprint: false, skipped: false },
+    {
+      round: 1,
+      grandPrixId: 'brazil',
+      circuitId: 'jacarepagua',
+      circuitLayoutId: 'jacarepagua-1',
+      code: 'BRA',
+      date: '1988-04-03',
+      sprint: false,
+      skipped: false,
+    },
     {
       round: 2,
       grandPrixId: 'san-marino',
+      circuitId: 'imola',
+      circuitLayoutId: 'imola-2',
       code: 'SMR',
       date: '1988-05-01',
       sprint: false,
@@ -196,6 +207,8 @@ const STANDINGS_2023_WITHOUT_VER: StandingsResponse = {
     {
       round: 1,
       grandPrixId: 'bahrain',
+      circuitId: 'bahrain',
+      circuitLayoutId: 'bahrain-1',
       code: 'BHR',
       date: '2023-03-05',
       sprint: false,

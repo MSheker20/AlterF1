@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { motion } from 'motion/react'
-import type { RaceSummary, StandingRow } from '../../api/types'
+import type { EntrantSummary, RaceSummary, StandingRow } from '../../api/types'
 import { systemContext, systemLabel } from '../../i18n/system'
-import { isDriverStanding } from '../../lib/championship'
+import { useLocalizedPath } from '../../i18n/useLocalizedPath'
+import { isDriverStanding, selectTeamDrivers } from '../../lib/championship'
 import type { StandingEntry } from '../../lib/championship'
 import { deltaLabel, fallbackDriverCode, formatPoints } from '../../lib/format'
 import { teamColor } from '../../lib/teamColors'
@@ -11,6 +13,8 @@ import { RaceResultsGrid } from './RaceResultsGrid'
 interface TowerRowProps<T extends StandingEntry = StandingRow> {
   row: T
   races: readonly RaceSummary[]
+  entrants?: readonly EntrantSummary[]
+  hasMultipleEnginesForChassis?: boolean
   season: number
   systemId: string
   isDesktop: boolean
@@ -29,6 +33,8 @@ const ROW_TRANSITION = {
 export function TowerRow<T extends StandingEntry = StandingRow>({
   row,
   races,
+  entrants = [],
+  hasMultipleEnginesForChassis = false,
   season,
   systemId,
   isDesktop,
@@ -39,11 +45,15 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
   onSelect,
 }: TowerRowProps<T>) {
   const { t } = useTranslation()
+  const { to } = useLocalizedPath()
   const isDriver = isDriverStanding(row)
   const color = teamColor(row.constructorId)
   const delta = deltaLabel(t, row.positionChange)
   const displayName = isDriver ? row.driverName : row.teamName
   const code = isDriver ? fallbackDriverCode(row.driverCode, row.driverName) : null
+  const teamDrivers = !isDriver
+    ? selectTeamDrivers(row, entrants, hasMultipleEnginesForChassis)
+    : []
 
   const deltaColorClass =
     delta.direction === 'up'
@@ -129,7 +139,16 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
                 className="h-4 w-1 shrink-0 rounded-[2px]"
                 style={{ backgroundColor: color }}
               />
-              <span className="truncate text-sm font-semibold text-text">{displayName}</span>
+              {isDriver ? (
+                <Link
+                  to={to(`/driver/${row.driverId}`)}
+                  className="truncate text-sm font-semibold text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                >
+                  {displayName}
+                </Link>
+              ) : (
+                <span className="truncate text-sm font-semibold text-text">{displayName}</span>
+              )}
               {isDriver && <span className="text-xs text-muted">{row.constructorName}</span>}
             </div>
 
@@ -174,6 +193,27 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
               </div>
             </dl>
           </div>
+
+          {!isDriver && teamDrivers.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+              <span className="font-semibold text-muted">{t('detail.teamDriversLabel')}:</span>
+              {teamDrivers.map((driver, idx) => (
+                <span key={driver.driverId} className="inline-flex items-center gap-1">
+                  <Link
+                    to={to(`/driver/${driver.driverId}`)}
+                    className="font-medium text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                  >
+                    {driver.driverName}
+                  </Link>
+                  {idx < teamDrivers.length - 1 && (
+                    <span aria-hidden="true" className="text-muted">
+                      ·
+                    </span>
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
 
           <RaceResultsGrid races={races} results={row.results} variant="table" />
         </div>

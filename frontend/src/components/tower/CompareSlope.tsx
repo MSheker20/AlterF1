@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import type { ChampionshipMode } from '../../api/types'
 import { systemContext, systemLabel } from '../../i18n/system'
+import { useLocalizedPath } from '../../i18n/useLocalizedPath'
 import { isDriverStanding, standingEntryId, standingEntryName } from '../../lib/championship'
 import type { StandingEntry } from '../../lib/championship'
 import { deltaLabel, fallbackDriverCode, formatPoints } from '../../lib/format'
@@ -501,6 +503,7 @@ interface CompareInspectorProps {
 
 function CompareInspector({ row, systemId }: CompareInspectorProps) {
   const { t } = useTranslation()
+  const { to } = useLocalizedPath()
   const isDriver = isDriverStanding(row)
   const delta = deltaLabel(t, row.positionChange)
   const deltaClass =
@@ -526,7 +529,19 @@ function CompareInspector({ row, systemId }: CompareInspectorProps) {
         />
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate font-bold text-text">
-            {isDriver ? `${row.driverName} · ${row.constructorName}` : row.teamName}
+            {isDriver ? (
+              <>
+                <Link
+                  to={to(`/driver/${row.driverId}`)}
+                  className="text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                >
+                  {row.driverName}
+                </Link>{' '}
+                <span className="font-normal text-muted">· {row.constructorName}</span>
+              </>
+            ) : (
+              row.teamName
+            )}
           </span>
           <span className="text-[11px] tabular-nums text-muted">
             {t('compare.inspectorTransition', {

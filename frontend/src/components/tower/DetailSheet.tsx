@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
-import type { RaceSummary } from '../../api/types'
+import type { EntrantSummary, RaceSummary } from '../../api/types'
 import { systemContext, systemLabel } from '../../i18n/system'
-import { isDriverStanding } from '../../lib/championship'
+import { useLocalizedPath } from '../../i18n/useLocalizedPath'
+import { isDriverStanding, selectTeamDrivers } from '../../lib/championship'
 import type { StandingEntry } from '../../lib/championship'
 import { deltaLabel, fallbackDriverCode, formatPoints } from '../../lib/format'
 import { teamColor } from '../../lib/teamColors'
@@ -12,6 +14,8 @@ import { RaceResultsGrid } from './RaceResultsGrid'
 interface DetailSheetProps {
   row: StandingEntry | null
   races: readonly RaceSummary[]
+  entrants?: readonly EntrantSummary[]
+  hasMultipleEnginesForChassis?: boolean
   season: number
   systemId: string
   restoreFocusTo: HTMLButtonElement | null
@@ -26,6 +30,8 @@ const FOCUSABLE_SELECTOR =
 export function DetailSheet({
   row,
   races,
+  entrants = [],
+  hasMultipleEnginesForChassis = false,
   season,
   systemId,
   restoreFocusTo,
@@ -33,6 +39,7 @@ export function DetailSheet({
   onClose,
 }: DetailSheetProps) {
   const { t } = useTranslation()
+  const { to } = useLocalizedPath()
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -97,6 +104,10 @@ export function DetailSheet({
   }, [row, onClose, restoreFocusTo])
 
   const isDriver = row !== null && isDriverStanding(row)
+  const teamDrivers =
+    row !== null && !isDriver
+      ? selectTeamDrivers(row, entrants, hasMultipleEnginesForChassis)
+      : []
 
   return (
     <AnimatePresence>
@@ -140,7 +151,17 @@ export function DetailSheet({
               />
               <div className="min-w-0">
                 <h2 id={titleId} className="truncate text-base font-bold leading-tight text-text">
-                  {isDriver ? row.driverName : row.teamName}
+                  {isDriver ? (
+                    <Link
+                      to={to(`/driver/${row.driverId}`)}
+                      onClick={onClose}
+                      className="text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                    >
+                      {row.driverName}
+                    </Link>
+                  ) : (
+                    row.teamName
+                  )}
                 </h2>
                 {isDriver && (
                   <p className="mt-0.5 truncate text-xs text-muted">
@@ -171,11 +192,36 @@ export function DetailSheet({
           >
             <SheetStats row={row} season={season} systemId={systemId} hideDelta={hideDelta} />
 
+            {!isDriver && teamDrivers.length > 0 && (
+              <div>
+                <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">
+                  {t('detail.teamDriversLabel')}
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {teamDrivers.map((driver) => (
+                    <Link
+                      key={driver.driverId}
+                      to={to(`/driver/${driver.driverId}`)}
+                      onClick={onClose}
+                      className="inline-flex items-center rounded-md border border-border bg-bg px-2.5 py-1 text-xs font-semibold text-text no-underline transition-colors hover:border-[#3d4552] hover:text-accent-text"
+                    >
+                      {driver.driverName}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div>
               <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">
                 {t('detail.raceResultsHeading', { count: races.length })}
               </h3>
-              <RaceResultsGrid races={races} results={row.results} variant="chips" />
+              <RaceResultsGrid
+                races={races}
+                results={row.results}
+                variant="chips"
+                onNavigate={onClose}
+              />
             </div>
           </div>
         </motion.div>

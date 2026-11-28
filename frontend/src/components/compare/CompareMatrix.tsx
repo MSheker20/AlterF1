@@ -1,8 +1,10 @@
 import { useId, useMemo, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import type { SystemId } from '../../api/types'
 import { systemContext } from '../../i18n/system'
+import { useLocalizedPath } from '../../i18n/useLocalizedPath'
 import type { NormalizedCompareData } from '../../lib/championship'
 import { sortCompareRows } from '../../lib/compare'
 import type { CompareSortKey } from '../../lib/compare'
@@ -52,6 +54,7 @@ export function CompareMatrix({
   onSelectSystem,
 }: CompareMatrixProps) {
   const { t } = useTranslation()
+  const { to } = useLocalizedPath()
   const captionId = useId()
   const isConstructors = data.mode === 'constructors'
   const hideReal = data.alternative
@@ -267,14 +270,17 @@ export function CompareMatrix({
                           style={{ backgroundColor: color }}
                         />
                         {row.code !== null ? (
-                          <div className="flex min-w-0 flex-col">
-                            <span className="truncate text-xs font-extrabold uppercase leading-tight tracking-[0.07em] text-text">
+                          <Link
+                            to={to(`/driver/${row.id}`)}
+                            className="group/driver flex min-w-0 flex-col no-underline"
+                          >
+                            <span className="truncate text-xs font-extrabold uppercase leading-tight tracking-[0.07em] text-text transition-colors group-hover/driver:text-accent-text">
                               {row.code}
                             </span>
-                            <span className="truncate text-[11px] leading-tight text-muted">
+                            <span className="truncate text-[11px] leading-tight text-muted underline decoration-transparent underline-offset-2 transition-colors group-hover/driver:text-text group-hover/driver:decoration-border">
                               {row.name}
                             </span>
-                          </div>
+                          </Link>
                         ) : (
                           <span className="truncate text-xs font-semibold leading-tight text-text">
                             {row.name}

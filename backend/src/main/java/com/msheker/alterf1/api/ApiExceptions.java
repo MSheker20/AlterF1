@@ -30,16 +30,16 @@ public class ApiExceptions extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(SeasonNotFoundException.class)
-    ProblemDetail notFound(SeasonNotFoundException e) {
+    @ExceptionHandler(NotFoundException.class)
+    ProblemDetail notFound(NotFoundException e) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
-        problem.setTitle("Season not found");
+        problem.setTitle(e.title());
         return problem;
     }
 
-    /** True for the client's own mistakes (bad input, unknown season), as opposed to server faults. */
+    /** True for the client's own mistakes (bad input, unknown resource), as opposed to server faults. */
     public static boolean isClientError(Throwable e) {
-        return e instanceof BadRequestException || e instanceof SeasonNotFoundException;
+        return e instanceof BadRequestException || e instanceof NotFoundException;
     }
 
     @ExceptionHandler(Exception.class)
@@ -70,8 +70,33 @@ class BadRequestException extends RuntimeException {
     }
 }
 
-class SeasonNotFoundException extends RuntimeException {
+class NotFoundException extends RuntimeException {
+    private final String title;
+
+    NotFoundException(String title, String message) {
+        super(message);
+        this.title = title;
+    }
+
+    String title() {
+        return title;
+    }
+}
+
+class SeasonNotFoundException extends NotFoundException {
     SeasonNotFoundException(int year) {
-        super("No championship data for " + year + ".");
+        super("Season not found", "No championship data for " + year + ".");
+    }
+}
+
+class DriverNotFoundException extends NotFoundException {
+    DriverNotFoundException(String driverId) {
+        super("Driver not found", "Unknown driver '" + driverId + "'.");
+    }
+}
+
+class CircuitNotFoundException extends NotFoundException {
+    CircuitNotFoundException(String circuitId) {
+        super("Circuit not found", "Unknown circuit '" + circuitId + "'.");
     }
 }

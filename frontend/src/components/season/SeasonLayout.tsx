@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { MotionConfig } from 'motion/react'
 import type { TFunction } from 'i18next'
@@ -30,7 +30,15 @@ import {
   scenarioToParams,
 } from '../../lib/scenario'
 import type { Scenario } from '../../lib/scenario'
-import { AboutLink, BrandLink, LanguageSwitch, SiteFooter } from '../layout/SiteChrome'
+import {
+  AboutLink,
+  BrandLink,
+  CircuitsLink,
+  DriversLink,
+  HeaderSearch,
+  LanguageSwitch,
+  SiteFooter,
+} from '../layout/SiteChrome'
 import { ActiveScenarioChips } from '../scenario/ActiveScenarioChips'
 import { ScenarioPanel } from '../scenario/ScenarioPanel'
 import type { ScenarioInlineErrors } from '../scenario/ScenarioPanel'
@@ -167,6 +175,24 @@ export function SeasonLayout({ mode = 'drivers', children }: SeasonLayoutProps) 
 
   const [scenarioOpen, setScenarioOpen] = useState(false)
   const scenarioButtonRef = useRef<HTMLButtonElement | null>(null)
+  const headerRef = useRef<HTMLElement | null>(null)
+
+  // The header wraps (search box, nav) at some widths; the scenario panel starts below it.
+  useLayoutEffect(() => {
+    const header = headerRef.current
+    if (!header) {
+      return
+    }
+    const root = document.documentElement
+    const update = () => root.style.setProperty('--season-header-h', `${header.offsetHeight}px`)
+    update()
+    if (typeof ResizeObserver === 'undefined') {
+      return
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [])
 
   // Keep last successful standings for the same season & mode visible during 400 errors.
   const [lastStandings, setLastStandings] = useState<NormalizedSeasonStandings | null>(null)
@@ -324,14 +350,22 @@ export function SeasonLayout({ mode = 'drivers', children }: SeasonLayoutProps) 
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh flex-col bg-bg text-text">
-        <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-sm">
+        <header
+          ref={headerRef}
+          className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-sm"
+        >
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <BrandLink />
-              <AboutLink />
+              <nav aria-label={t('nav.primaryAria')} className="flex items-center gap-3.5 sm:gap-4">
+                <DriversLink />
+                <CircuitsLink />
+                <AboutLink />
+              </nav>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <HeaderSearch className="w-full sm:w-48" />
               <YearSelect
                 seasons={seasons}
                 selectedYear={parsedYear}

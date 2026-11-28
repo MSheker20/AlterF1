@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LayoutGroup } from 'motion/react'
-import type { ChampionshipMode, RaceSummary, StandingRow } from '../../api/types'
-import { standingEntryId } from '../../lib/championship'
+import type { ChampionshipMode, EntrantSummary, RaceSummary, StandingRow } from '../../api/types'
+import { sharedChassisConstructorIds, standingEntryId } from '../../lib/championship'
 import type { StandingEntry } from '../../lib/championship'
 import { TowerRow } from './TowerRow'
 
 interface StandingsTowerProps<T extends StandingEntry = StandingRow> {
   standings: readonly T[]
   races: readonly RaceSummary[]
+  entrants?: readonly EntrantSummary[]
   season: number
   systemId: string
   isDesktop: boolean
@@ -25,6 +26,7 @@ const FLASH_DURATION_MS = 950
 export function StandingsTower<T extends StandingEntry = StandingRow>({
   standings,
   races,
+  entrants = [],
   season,
   systemId,
   isDesktop,
@@ -92,6 +94,9 @@ export function StandingsTower<T extends StandingEntry = StandingRow>({
   }
 
   const isConstructors = mode === 'constructors'
+  const sharedConstructors = isConstructors
+    ? sharedChassisConstructorIds(standings)
+    : new Set<string>()
   const hasOverflow = standings.length > INITIAL_VISIBLE_ROWS
   const visibleRows = showAll ? standings : standings.slice(0, INITIAL_VISIBLE_ROWS)
   const headerGridClass = hideDelta
@@ -125,6 +130,8 @@ export function StandingsTower<T extends StandingEntry = StandingRow>({
                 key={id}
                 row={row}
                 races={races}
+                entrants={entrants}
+                hasMultipleEnginesForChassis={sharedConstructors.has(row.constructorId)}
                 season={season}
                 systemId={systemId}
                 isDesktop={isDesktop}

@@ -4,6 +4,9 @@ import { Link, useLocation } from 'react-router'
 import { switchLanguagePath } from '../../i18n'
 import { useLocalizedPath } from '../../i18n/useLocalizedPath'
 import { HealthBadge } from '../HealthBadge'
+import { HeaderSearch } from './HeaderSearch'
+
+export { HeaderSearch }
 
 /** The AlterF1 word mark; always leads back to the home page. */
 export function BrandLink() {
@@ -36,6 +39,32 @@ export function LanguageSwitch() {
       className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-xs font-semibold text-muted no-underline transition-colors hover:border-[#363d48] hover:text-text"
     >
       {t('lang.switchLabel')}
+    </Link>
+  )
+}
+
+export function DriversLink() {
+  const { t } = useTranslation()
+  const { to } = useLocalizedPath()
+  return (
+    <Link
+      to={to('/drivers')}
+      className="text-xs font-semibold text-muted no-underline transition-colors hover:text-text sm:text-[13px]"
+    >
+      {t('nav.drivers')}
+    </Link>
+  )
+}
+
+export function CircuitsLink() {
+  const { t } = useTranslation()
+  const { to } = useLocalizedPath()
+  return (
+    <Link
+      to={to('/circuits')}
+      className="text-xs font-semibold text-muted no-underline transition-colors hover:text-text sm:text-[13px]"
+    >
+      {t('nav.circuits')}
     </Link>
   )
 }
@@ -79,15 +108,23 @@ export function SiteFooter({ className = '' }: { className?: string }) {
 
 /** Header + main + footer for pages outside a season. */
 export function SimplePage({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-text">
-      <header className="border-b border-border bg-bg">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <BrandLink />
-          <nav className="flex items-center gap-4">
-            <AboutLink />
+      <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-sm">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-4 sm:gap-5">
+            <BrandLink />
+            <nav aria-label={t('nav.primaryAria')} className="flex items-center gap-3.5 sm:gap-4">
+              <DriversLink />
+              <CircuitsLink />
+              <AboutLink />
+            </nav>
+          </div>
+          <div className="flex w-full items-center gap-2.5 sm:w-auto">
+            <HeaderSearch className="min-w-0 flex-1 sm:w-56 sm:flex-none" />
             <LanguageSwitch />
-          </nav>
+          </div>
         </div>
       </header>
       {children}

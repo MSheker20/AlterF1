@@ -327,7 +327,8 @@ public class StandingsService {
                 .filter(r -> r.session() == Session.RACE)
                 .sorted(Comparator.comparingInt(SessionResult::round))
                 .forEach(r -> byRound.putIfAbsent(r.round(),
-                        new RaceInfo(r.round(), r.grandPrixId(), r.grandPrixCode(), r.raceDate(),
+                        new RaceInfo(r.round(), r.grandPrixId(), r.circuitId(), r.circuitLayoutId(),
+                                r.grandPrixCode(), r.raceDate(),
                                 sprintRounds.contains(r.round()), skipped.contains(r.round()))));
         return List.copyOf(byRound.values());
     }
@@ -336,10 +337,12 @@ public class StandingsService {
     static List<Entrant> entrants(List<SessionResult> results, Map<String, RealStanding> real,
             Set<String> excluded) {
         Map<String, SessionResult> first = new LinkedHashMap<>();
-        Map<String, Map<String, Integer>> teams = new HashMap<>();
+        // A team is chassis + engine (as in the constructors' championship): count the pair.
+        Map<String, Map<List<String>, Integer>> teams = new HashMap<>();
         for (SessionResult r : results) {
             first.putIfAbsent(r.driverId(), r);
-            teams.computeIfAbsent(r.driverId(), id -> new HashMap<>()).merge(r.constructorId(), 1, Integer::sum);
+            teams.computeIfAbsent(r.driverId(), id -> new HashMap<>())
+                    .merge(List.of(r.constructorId(), r.engineManufacturerId()), 1, Integer::sum);
         }
         Map<String, String> constructorNames = new HashMap<>();
         results.forEach(r -> constructorNames.putIfAbsent(r.constructorId(), r.constructorName()));
@@ -349,10 +352,11 @@ public class StandingsService {
                     return s == null || s.position() == null ? Integer.MAX_VALUE : s.position();
                 }).thenComparing(SessionResult::driverName))
                 .map(r -> {
-                    String team = teams.get(r.driverId()).entrySet().stream()
-                            .max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(r.constructorId());
-                    return new Entrant(r.driverId(), r.driverName(), r.driverAbbreviation(), team,
-                            constructorNames.get(team), excluded.contains(r.driverId()));
+                    List<String> team = teams.get(r.driverId()).entrySet().stream()
+                            .max(Map.Entry.comparingByValue()).map(Map.Entry::getKey)
+                            .orElse(List.of(r.constructorId(), r.engineManufacturerId()));
+                    return new Entrant(r.driverId(), r.driverName(), r.driverAbbreviation(), team.get(0),
+                            constructorNames.get(team.get(0)), team.get(1), excluded.contains(r.driverId()));
                 })
                 .toList();
     }

@@ -32,6 +32,62 @@ export function standingEntryName(row: StandingEntry): string {
   return isDriverStanding(row) ? row.driverName : row.teamName
 }
 
+/**
+ * Constructor ids that appear under more than one engine manufacturer in the same season
+ * (e.g. Cooper-Climax and Cooper-Maserati).
+ */
+export function sharedChassisConstructorIds(standings: readonly StandingEntry[]): Set<string> {
+  const enginesByConstructor = new Map<string, Set<string>>()
+  const shared = new Set<string>()
+  for (const entry of standings) {
+    if (isDriverStanding(entry)) {
+      continue
+    }
+    const existing = enginesByConstructor.get(entry.constructorId)
+    if (existing) {
+      existing.add(entry.engineManufacturerId)
+      if (existing.size > 1) {
+        shared.add(entry.constructorId)
+      }
+    } else {
+      enginesByConstructor.set(entry.constructorId, new Set([entry.engineManufacturerId]))
+    }
+  }
+  return shared
+}
+
+/**
+ * Selects non-excluded drivers matching a constructor standing row (chassis + engine).
+ * Requires engine match whenever both the row and entrant provide an engineManufacturerId.
+ * When entrants lack engineManufacturerId (current API) and multiple rows share the same
+ * chassis with different engines, suppresses ambiguous matches instead of misattributing drivers.
+ */
+export function selectTeamDrivers(
+  row: ConstructorStandingRow,
+  entrants: readonly EntrantSummary[],
+  hasMultipleEnginesForChassis = false,
+): EntrantSummary[] {
+  const rowEngineId = row.engineManufacturerId?.trim() ?? ''
+  return entrants.filter((entrant) => {
+    if (entrant.excluded) {
+      return false
+    }
+    if (entrant.constructorId !== row.constructorId) {
+      return false
+    }
+    if (rowEngineId.length > 0) {
+      const entrantEngineId = entrant.engineManufacturerId?.trim() ?? ''
+      if (entrantEngineId.length > 0) {
+        return entrantEngineId === rowEngineId
+      }
+      if (hasMultipleEnginesForChassis) {
+        return false
+      }
+    }
+    return true
+  })
+}
+
 export interface HeadlineChampion {
   id: string
   /** Short name shown in headlines (surname for drivers, full team name for constructors). */

@@ -8,7 +8,11 @@ import { DetailSheet } from '../components/tower/DetailSheet'
 import { SeasonNotes } from '../components/tower/SeasonNotes'
 import type { DisplaySeasonNote } from '../components/tower/SeasonNotes'
 import { StandingsTower } from '../components/tower/StandingsTower'
-import { standingEntryId } from '../lib/championship'
+import {
+  isDriverStanding,
+  sharedChassisConstructorIds,
+  standingEntryId,
+} from '../lib/championship'
 import type { StandingEntry } from '../lib/championship'
 
 const SKELETON_ROW_KEYS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
@@ -68,6 +72,10 @@ export function TowerTab() {
     sheetEntryId !== null && displayStandings
       ? (displayStandings.standings.find((row) => standingEntryId(row) === sheetEntryId) ?? null)
       : null
+  const sheetHasMultipleEngines =
+    sheetRow !== null && !isDriverStanding(sheetRow) && displayStandings
+      ? sharedChassisConstructorIds(displayStandings.standings).has(sheetRow.constructorId)
+      : false
 
   const hideDelta = displayStandings?.alternative ?? false
   const effectiveMobileView = hideDelta ? 'tower' : mobileView
@@ -95,6 +103,7 @@ export function TowerTab() {
               key={`${displayStandings.mode}-${displayStandings.season}`}
               standings={displayStandings.standings}
               races={displayStandings.races}
+              entrants={displayStandings.entrants}
               season={displayStandings.season}
               systemId={displayStandings.system}
               mode={displayStandings.mode}
@@ -111,6 +120,7 @@ export function TowerTab() {
               key={`${displayStandings.mode}-${displayStandings.season}`}
               standings={displayStandings.standings}
               races={displayStandings.races}
+              entrants={displayStandings.entrants}
               season={displayStandings.season}
               systemId={displayStandings.system}
               mode={displayStandings.mode}
@@ -172,6 +182,7 @@ export function TowerTab() {
                 key={`${displayStandings.mode}-${displayStandings.season}`}
                 standings={displayStandings.standings}
                 races={displayStandings.races}
+                entrants={displayStandings.entrants}
                 season={displayStandings.season}
                 systemId={displayStandings.system}
                 mode={displayStandings.mode}
@@ -184,6 +195,8 @@ export function TowerTab() {
               <DetailSheet
                 row={sheetRow}
                 races={displayStandings.races}
+                entrants={displayStandings.entrants}
+                hasMultipleEnginesForChassis={sheetHasMultipleEngines}
                 season={displayStandings.season}
                 systemId={displayStandings.system}
                 restoreFocusTo={sheetTrigger}

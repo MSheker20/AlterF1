@@ -10,6 +10,18 @@ import { useLocalizedPath } from './i18n/useLocalizedPath'
 // (motion) and only the Progression tab downloads Recharts.
 const HomePage = lazy(() => import('./routes/HomePage').then((m) => ({ default: m.HomePage })))
 const AboutPage = lazy(() => import('./routes/AboutPage').then((m) => ({ default: m.AboutPage })))
+const DriversPage = lazy(() =>
+  import('./routes/DriversPage').then((m) => ({ default: m.DriversPage })),
+)
+const DriverProfilePage = lazy(() =>
+  import('./routes/DriverProfilePage').then((m) => ({ default: m.DriverProfilePage })),
+)
+const CircuitsPage = lazy(() =>
+  import('./routes/CircuitsPage').then((m) => ({ default: m.CircuitsPage })),
+)
+const CircuitPage = lazy(() =>
+  import('./routes/CircuitPage').then((m) => ({ default: m.CircuitPage })),
+)
 const SeasonLayout = lazy(() =>
   import('./components/season/SeasonLayout').then((m) => ({ default: m.SeasonLayout })),
 )
@@ -76,6 +88,10 @@ function pageRoutes() {
     <>
       <Route index element={<HomePage />} />
       <Route path="about" element={<AboutPage />} />
+      <Route path="drivers" element={<DriversPage />} />
+      <Route path="driver/:id" element={<DriverProfilePage />} />
+      <Route path="circuits" element={<CircuitsPage />} />
+      <Route path="circuit/:id" element={<CircuitPage />} />
       <Route path="season/:year/constructors" element={<ConstructorsLayout />}>
         <Route
           index
