@@ -442,7 +442,7 @@ describe('ConstructorsPage', () => {
     renderApp('/season/1976/constructors?system=1961&preset=pure')
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: '1976 constructors' }),
+      await screen.findByRole('heading', { level: 1, name: /1976 constructors/ }),
     ).toBeInTheDocument()
     expect(await screen.findByText('Same champion: Ferrari (83)')).toBeInTheDocument()
 

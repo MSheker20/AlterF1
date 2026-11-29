@@ -1,20 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0b0d10;
-  --color-surface: #14171c;
-  --color-surface-2: #1b1f26;
-  --color-border: #262b33;
-  --color-text: #e8eaed;
-  --color-muted: #9aa1ab;
-  --color-accent: #e10600;
-  /* Accent for small text: #e10600 is only 3.6:1 on the surfaces (WCAG AA needs 4.5:1). */
-  --color-accent-text: #ff4d40;
-  --color-ok: #22c55e;
-  --color-err: #ef4444;
+  /* "Pit wall" theme (PLAN.md §6, Dilim 8): near-black ground, hairlines, sharp corners, one accent. */
+  --color-bg: #08090b;
+  --color-surface: #0f1114;
+  --color-surface-2: #15181c;
+  --color-surface-3: #1c2025;
+  --color-border: #22262c;
+  --color-border-soft: #181b20;
+  --color-border-strong: #343a43;
+  --color-text: #eceef1;
+  --color-muted: #8b929c;
+  --color-accent: #ff2e2e;
+  /* Accent for small text: AA (4.5:1) on every surface. */
+  --color-accent-text: #ff5a50;
+  --color-ok: #2fd36b;
+  --color-err: #ff5a50;
+  /* Position lost: kept apart from the accent so a drop never reads as "the alternative". */
+  --color-down: #ff8a3d;
   --color-gold: #f5c542;
   --color-silver: #cbd2dc;
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  /* Sharp corners everywhere: the radius scale is flattened instead of editing every class. */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
 }
 
 @layer base {
@@ -25,6 +40,7 @@
 
   body {
     background: var(--color-bg);
+    font-feature-settings: "ss01";
     color: var(--color-text);
     font-family: var(--font-sans);
     min-height: 100dvh;
@@ -34,6 +50,35 @@
   :focus-visible {
     outline: 2px solid var(--color-text);
     outline-offset: 2px;
+  }
+}
+
+/* Components layer: plain Tailwind utilities on the same element still win. */
+@layer components {
+  /* Timing-screen numbers: monospace, equal-width digits. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* Small mono label above headings and table columns. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* Faint measuring grid used behind hero areas. */
+  .bg-grid {
+    background-image:
+      linear-gradient(var(--color-border-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-border-soft) 1px, transparent 1px);
+    background-size: 48px 48px;
   }
 }
 
@@ -66,6 +111,41 @@
 @media (prefers-reduced-motion: reduce) {
   .tower-flash-up,
   .tower-flash-down {
+    animation: none;
+  }
+}
+
+/* Options of the headline selects keep a normal size in the native popup. */
+.inline-select option {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 15px;
+  font-family: var(--font-sans);
+}
+
+/* Hero entrance: once on load, nothing on scroll. */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-enter {
+  animation: hero-enter 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-enter-late {
+  animation: hero-enter 700ms 140ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter,
+  .hero-enter-late {
     animation: none;
   }
 }

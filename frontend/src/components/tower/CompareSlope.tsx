@@ -210,19 +210,19 @@ export function CompareSlope({
   return (
     <section
       aria-label={t('compare.sectionAriaLabel')}
-      className="flex flex-col overflow-hidden rounded-lg border border-border bg-bg"
+      className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface"
     >
-      <div className={`grid ${columnsClass} items-end border-b border-border bg-surface px-2.5 pt-1.5`}>
-        <div className="flex items-center justify-between border-b-2 border-transparent px-1.5 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">
+      <div className={`grid ${columnsClass} items-end border-b border-border bg-surface px-2.5 pt-2`}>
+        <div className="eyebrow flex items-center justify-between border-b-2 border-transparent px-1.5 pb-2">
           <span className="truncate">{realHeaderLabel}</span>
-          <span className="tabular-nums">{t('compare.pointsColumn')}</span>
+          <span className="num">{t('compare.pointsColumn')}</span>
         </div>
-        <div className="pb-2 text-center text-[10px] font-semibold uppercase tracking-[0.06em] text-muted">
+        <div className="eyebrow pb-2.5 text-center">
           {t('compare.diffColumn')}
         </div>
-        <div className="flex items-center justify-between border-b-2 border-accent px-1.5 pb-1.5 text-[11px] font-extrabold uppercase tracking-[0.05em] text-text">
+        <div className="eyebrow flex items-center justify-between border-b-2 border-accent px-1.5 pb-2 text-text">
           <span>{altHeaderLabel}</span>
-          <span className="tabular-nums">{t('compare.pointsColumn')}</span>
+          <span className="num">{t('compare.pointsColumn')}</span>
         </div>
       </div>
 
@@ -298,14 +298,14 @@ export function CompareSlope({
                   }}
                   className={`grid h-8 w-full cursor-pointer grid-cols-[18px_3px_1fr_auto] items-center gap-x-1.5 rounded-md border px-1.5 text-left transition-all ${
                     isMatch
-                      ? 'border-[#3a4250] bg-surface-2 opacity-100'
+                      ? 'border-border-strong bg-surface-2 opacity-100'
                       : isDimmed
-                        ? 'border-transparent opacity-25 hover:bg-surface'
-                        : 'border-transparent hover:bg-surface'
+                        ? 'border-transparent opacity-25 hover:bg-surface-2'
+                        : 'border-transparent hover:bg-surface-2'
                   }`}
                 >
                   <span
-                    className={`text-right text-[11px] font-bold tabular-nums ${
+                    className={`num text-right text-[11px] font-semibold ${
                       row.realPosition === 1 ? 'text-gold' : 'text-muted'
                     }`}
                   >
@@ -313,19 +313,19 @@ export function CompareSlope({
                   </span>
                   <span
                     aria-hidden="true"
-                    className="block h-4 w-[3px] rounded-[2px]"
+                    className="block h-4 w-[3px]"
                     style={{ backgroundColor: teamColor(row.constructorId) }}
                   />
                   <span
                     className={
                       isConstructors
                         ? 'truncate text-xs font-semibold text-text'
-                        : 'truncate text-xs font-bold uppercase tracking-[0.06em] text-text'
+                        : 'num truncate text-xs font-semibold uppercase tracking-[0.06em] text-text'
                     }
                   >
                     {label}
                   </span>
-                  <span className="text-right text-xs font-semibold tabular-nums text-muted">
+                  <span className="num text-right text-xs font-medium text-muted">
                     {ptsText}
                   </span>
                 </button>
@@ -441,14 +441,14 @@ export function CompareSlope({
                   }}
                   className={`grid h-8 w-full cursor-pointer grid-cols-[18px_3px_1fr_auto] items-center gap-x-1.5 rounded-md border px-1.5 text-left transition-all ${
                     isMatch
-                      ? 'border-[#3a4250] bg-surface-2 opacity-100'
+                      ? 'border-border-strong bg-surface-2 opacity-100'
                       : isDimmed
-                        ? 'border-transparent opacity-25 hover:bg-surface'
-                        : 'border-transparent hover:bg-surface'
+                        ? 'border-transparent opacity-25 hover:bg-surface-2'
+                        : 'border-transparent hover:bg-surface-2'
                   }`}
                 >
                   <span
-                    className={`text-right text-[11px] font-bold tabular-nums ${
+                    className={`num text-right text-[11px] font-semibold ${
                       row.position === 1 ? 'text-gold' : 'text-muted'
                     }`}
                   >
@@ -456,19 +456,19 @@ export function CompareSlope({
                   </span>
                   <span
                     aria-hidden="true"
-                    className="block h-4 w-[3px] rounded-[2px]"
+                    className="block h-4 w-[3px]"
                     style={{ backgroundColor: teamColor(row.constructorId) }}
                   />
                   <span
                     className={
                       isConstructors
                         ? 'truncate text-xs font-semibold text-text'
-                        : 'truncate text-xs font-bold uppercase tracking-[0.06em] text-text'
+                        : 'num truncate text-xs font-semibold uppercase tracking-[0.06em] text-text'
                     }
                   >
                     {label}
                   </span>
-                  <span className="text-right text-xs font-bold tabular-nums text-text">
+                  <span className="num text-right text-xs font-semibold text-text">
                     {ptsText}
                   </span>
                 </button>
@@ -480,7 +480,7 @@ export function CompareSlope({
 
       <div
         aria-live="polite"
-        className="flex min-h-12 items-center justify-between gap-2.5 border-t border-border bg-surface px-3.5 py-2.5 text-xs"
+        className="flex min-h-12 items-center justify-between gap-2.5 border-t border-border bg-bg px-3.5 py-2.5 text-xs"
       >
         {activeEntry ? (
           <CompareInspector row={activeEntry} systemId={systemId} />
@@ -508,9 +508,9 @@ function CompareInspector({ row, systemId }: CompareInspectorProps) {
   const delta = deltaLabel(t, row.positionChange)
   const deltaClass =
     delta.direction === 'up'
-      ? 'font-bold text-ok'
+      ? 'font-semibold text-ok'
       : delta.direction === 'down'
-        ? 'font-bold text-err'
+        ? 'font-semibold text-down'
         : 'font-medium text-muted'
 
   const realPosLabel =
@@ -524,16 +524,16 @@ function CompareInspector({ row, systemId }: CompareInspectorProps) {
       <div className="flex min-w-0 items-center gap-2">
         <span
           aria-hidden="true"
-          className="h-5 w-1 shrink-0 rounded-[2px]"
+          className="h-5 w-[3px] shrink-0"
           style={{ backgroundColor: teamColor(row.constructorId) }}
         />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate font-bold text-text">
+          <span className="truncate font-semibold text-text">
             {isDriver ? (
               <>
                 <Link
                   to={to(`/driver/${row.driverId}`)}
-                  className="text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                  className="text-text underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent"
                 >
                   {row.driverName}
                 </Link>{' '}
@@ -543,7 +543,7 @@ function CompareInspector({ row, systemId }: CompareInspectorProps) {
               row.teamName
             )}
           </span>
-          <span className="text-[11px] tabular-nums text-muted">
+          <span className="num text-[11px] text-muted">
             {t('compare.inspectorTransition', {
               realPos: realPosLabel,
               realPts: realPtsLabel,
@@ -554,7 +554,7 @@ function CompareInspector({ row, systemId }: CompareInspectorProps) {
           </span>
         </div>
       </div>
-      <span className={`shrink-0 tabular-nums ${deltaClass}`}>
+      <span className={`num shrink-0 ${deltaClass}`}>
         <span aria-hidden="true">{delta.text}</span>
         <span className="sr-only">{delta.ariaLabel}</span>
       </span>

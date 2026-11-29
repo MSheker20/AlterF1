@@ -100,14 +100,14 @@ export function StandingsTower<T extends StandingEntry = StandingRow>({
   const hasOverflow = standings.length > INITIAL_VISIBLE_ROWS
   const visibleRows = showAll ? standings : standings.slice(0, INITIAL_VISIBLE_ROWS)
   const headerGridClass = hideDelta
-    ? 'grid-cols-[28px_4px_minmax(0,1fr)_56px]'
-    : 'grid-cols-[28px_4px_minmax(0,1fr)_56px_44px]'
+    ? 'grid-cols-[28px_3px_minmax(0,1fr)_56px]'
+    : 'grid-cols-[28px_3px_minmax(0,1fr)_56px_44px]'
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-bg">
+    <div className="overflow-hidden rounded-lg border border-border bg-surface">
       <div
         aria-hidden="true"
-        className={`grid ${headerGridClass} items-center gap-x-2.5 border-b border-border bg-surface px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.08em] text-muted`}
+        className={`eyebrow grid ${headerGridClass} items-center gap-x-2.5 border-b border-border bg-surface px-3.5 py-2.5`}
       >
         <span className="text-right">{t('tower.colPos')}</span>
         <span />
@@ -151,7 +151,7 @@ export function StandingsTower<T extends StandingEntry = StandingRow>({
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
-            className="w-full cursor-pointer rounded-md border border-border bg-surface-2 px-3 py-2 text-xs font-semibold text-text transition-colors hover:border-[#3a4250] hover:bg-[#222731]"
+            className="h-9 w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
           >
             {showAll
               ? t(isConstructors ? 'tower.showTopConstructors' : 'tower.showTop', {

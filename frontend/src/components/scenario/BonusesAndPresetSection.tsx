@@ -50,15 +50,15 @@ export function ScenarioSwitch({
               onChange(!checked)
             }
           }}
-          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
             checked
               ? 'border-accent bg-accent'
-              : 'border-border bg-surface-2 hover:border-[#3d4552]'
+              : 'border-border bg-surface-2 hover:border-border-strong'
           }`}
         >
           <span
             aria-hidden="true"
-            className={`pointer-events-none inline-block h-3.5 w-3.5 rounded-full bg-text shadow-sm transition-transform ${
+            className={`pointer-events-none inline-block h-3.5 w-3.5 rounded-xs bg-text transition-transform ${
               checked ? 'translate-x-4' : 'translate-x-0.5'
             }`}
           />
@@ -128,8 +128,8 @@ export function BonusesAndPresetSection({
 
   return (
     <>
-      <fieldset className="m-0 space-y-2.5 border-0 p-0">
-        <legend className="mb-2 p-0 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">
+      <fieldset className="m-0 border-0 p-0">
+        <legend className="eyebrow mb-2 p-0">
           {t('scenario.bonusesLegend')}
         </legend>
 
@@ -140,7 +140,7 @@ export function BonusesAndPresetSection({
             onChange={onChangeSprint}
           />
 
-          <div className="border-t border-border/70 pt-3">
+          <div className="border-t border-border-soft pt-3">
             <ScenarioSwitch
               label={t('scenario.fastestLapLabel')}
               checked={flDisabled ? false : scenario.fl}
@@ -162,8 +162,8 @@ export function BonusesAndPresetSection({
         )}
       </fieldset>
 
-      <fieldset className="m-0 space-y-2 border-0 p-0">
-        <legend className="mb-2 p-0 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">
+      <fieldset className="m-0 border-0 p-0">
+        <legend className="eyebrow mb-2 p-0">
           {t('scenario.multipliersLegend')}
         </legend>
 
@@ -185,9 +185,9 @@ export function BonusesAndPresetSection({
                     onChangePreset(option.value)
                   }
                 }}
-                className={`h-8 cursor-pointer rounded-[6px] px-2 text-xs font-semibold transition-colors ${
+                className={`h-8 cursor-pointer rounded-md px-2 text-xs font-medium transition-colors active:translate-y-px ${
                   isActive
-                    ? 'bg-surface-2 text-text ring-1 ring-inset ring-[#363d48]'
+                    ? 'bg-surface-3 text-text'
                     : 'text-muted hover:text-text'
                 }`}
               >
@@ -197,7 +197,7 @@ export function BonusesAndPresetSection({
           })}
         </div>
 
-        <p aria-live="polite" className="m-0 text-[11px] leading-snug text-muted">
+        <p aria-live="polite" className="mt-2 mb-0 text-[11px] leading-snug text-muted">
           {t(activePreset.helpKey)}
         </p>
 

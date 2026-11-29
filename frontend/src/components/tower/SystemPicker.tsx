@@ -45,9 +45,9 @@ export function SystemPicker({
                 onChange(systemId)
               }
             }}
-            className={`relative inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-semibold tabular-nums transition-colors sm:px-3 sm:text-[13px] ${
+            className={`num relative inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors active:translate-y-px sm:px-3 sm:text-[13px] ${
               isActive
-                ? 'bg-surface-2 text-text ring-1 ring-inset ring-[#363d48]'
+                ? 'bg-surface-3 text-text'
                 : 'text-muted hover:text-text'
             } disabled:cursor-not-allowed disabled:opacity-50`}
           >

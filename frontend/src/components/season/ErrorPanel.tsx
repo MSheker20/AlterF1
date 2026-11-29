@@ -34,7 +34,7 @@ export function ErrorPanel({
           <button
             type="button"
             onClick={onRetry}
-            className="cursor-pointer rounded-md border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-text transition-colors hover:border-[#3a4250]"
+            className="inline-flex h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
           >
             {t('page.retry')}
           </button>
@@ -42,7 +42,7 @@ export function ErrorPanel({
         {showBackLink && (
           <Link
             to={to(DEFAULT_SEASON_ROUTE)}
-            className="inline-flex items-center rounded-md border border-border px-3.5 py-1.5 text-xs font-semibold text-text no-underline transition-colors hover:bg-surface-2"
+            className="inline-flex h-9 items-center rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-text no-underline transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
           >
             {t('page.backToDefaultSeason')}
           </Link>
@@ -110,7 +110,7 @@ export function StandingsErrorBanner({ error, onRetry }: StandingsErrorBannerPro
       <button
         type="button"
         onClick={onRetry}
-        className="shrink-0 cursor-pointer rounded-md border border-border bg-surface-2 px-3 py-1 text-xs font-semibold text-text transition-colors hover:border-[#3a4250]"
+        className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-md border border-border bg-surface px-3 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
       >
         {t('page.retry')}
       </button>

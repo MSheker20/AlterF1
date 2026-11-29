@@ -30,22 +30,13 @@ import {
   scenarioToParams,
 } from '../../lib/scenario'
 import type { Scenario } from '../../lib/scenario'
-import {
-  AboutLink,
-  BrandLink,
-  CircuitsLink,
-  DriversLink,
-  HeaderSearch,
-  LanguageSwitch,
-  SiteFooter,
-} from '../layout/SiteChrome'
+import { SiteFooter, SiteHeader } from '../layout/SiteChrome'
 import { ActiveScenarioChips } from '../scenario/ActiveScenarioChips'
 import { ScenarioPanel } from '../scenario/ScenarioPanel'
 import type { ScenarioInlineErrors } from '../scenario/ScenarioPanel'
 import { ChampionHeadline } from '../tower/ChampionHeadline'
-import { SystemPicker } from '../tower/SystemPicker'
-import { YearSelect } from '../tower/YearSelect'
 import { ErrorPanel } from './ErrorPanel'
+import { SeasonHeadline } from './SeasonHeadline'
 import { SeasonLayoutContext } from './seasonLayoutContext'
 import type { SeasonLayoutContextValue } from './seasonLayoutContext'
 
@@ -69,18 +60,16 @@ function getTabSuffix(pathname: string): '' | '/compare' | '/progression' {
 }
 
 function tabLinkClass(isActive: boolean): string {
-  return `relative -mb-px inline-flex items-center border-b-2 px-3.5 py-2 text-xs font-semibold tracking-wide no-underline transition-colors sm:text-[13px] ${
+  return `relative -mb-px inline-flex h-11 items-center border-b-2 px-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] no-underline transition-colors ${
     isActive
       ? 'border-accent text-text'
-      : 'border-transparent text-muted hover:border-[#3a4250] hover:text-text'
+      : 'border-transparent text-muted hover:border-border-strong hover:text-text'
   }`
 }
 
 function championshipLinkClass(isActive: boolean): string {
-  return `inline-flex h-[30px] items-center rounded-[6px] px-3 text-xs font-semibold no-underline transition-colors sm:text-[13px] ${
-    isActive
-      ? 'bg-surface-2 text-text ring-1 ring-inset ring-[#363d48]'
-      : 'text-muted hover:text-text'
+  return `inline-flex h-[28px] items-center px-3 text-[13px] font-medium no-underline transition-colors ${
+    isActive ? 'bg-surface-3 text-text' : 'text-muted hover:text-text'
   }`
 }
 
@@ -350,68 +339,9 @@ export function SeasonLayout({ mode = 'drivers', children }: SeasonLayoutProps) 
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh flex-col bg-bg text-text">
-        <header
-          ref={headerRef}
-          className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-sm"
-        >
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <BrandLink />
-              <nav aria-label={t('nav.primaryAria')} className="flex items-center gap-3.5 sm:gap-4">
-                <DriversLink />
-                <CircuitsLink />
-                <AboutLink />
-              </nav>
-            </div>
+        <SiteHeader ref={headerRef} />
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-              <HeaderSearch className="w-full sm:w-48" />
-              <YearSelect
-                seasons={seasons}
-                selectedYear={parsedYear}
-                onChange={handleYearChange}
-              />
-              <SystemPicker
-                systems={systems}
-                selectedSystem={scenario.system}
-                realSystem={displayStandings?.realSystem ?? null}
-                onChange={handleSystemChange}
-                disabled={parsedYear === null}
-              />
-              <button
-                ref={scenarioButtonRef}
-                type="button"
-                disabled={parsedYear === null}
-                aria-expanded={scenarioOpen}
-                aria-haspopup="dialog"
-                aria-label={
-                  activeScenarioCount === 0
-                    ? t('scenario.buttonLabel')
-                    : t('scenario.buttonAriaWithCount', { count: activeScenarioCount })
-                }
-                onClick={() => setScenarioOpen((prev) => !prev)}
-                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px] ${
-                  scenarioOpen || activeScenarioCount > 0
-                    ? 'border-[#3a4250] bg-surface-2 text-text'
-                    : 'border-border bg-surface text-text hover:border-[#363d48]'
-                }`}
-              >
-                <span>{t('scenario.buttonLabel')}</span>
-                {activeScenarioCount > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none tabular-nums text-white"
-                  >
-                    {activeScenarioCount}
-                  </span>
-                )}
-              </button>
-              <LanguageSwitch />
-            </div>
-          </div>
-        </header>
-
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
           {parsedYear === null || contextValue === null ? (
             <section className="max-w-lg space-y-4">
               <h1 className="text-2xl font-bold tracking-tight text-text">
@@ -425,40 +355,77 @@ export function SeasonLayout({ mode = 'drivers', children }: SeasonLayoutProps) 
             </section>
           ) : (
             <>
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h1 className="text-xl font-bold tracking-tight tabular-nums text-text sm:text-2xl">
-                    {mode === 'constructors'
-                      ? t('page.constructorsHeading', { year: parsedYear })
-                      : t('page.seasonHeading', { year: parsedYear })}
-                  </h1>
-
-                  <nav
-                    aria-label={t('championship.navAriaLabel')}
-                    className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-surface p-[3px]"
-                  >
-                    <Link
-                      to={{
-                        pathname: to(`/season/${parsedYear}${tabSuffix}`),
-                        search: location.search,
-                      }}
-                      aria-current={mode === 'drivers' ? 'page' : undefined}
-                      className={championshipLinkClass(mode === 'drivers')}
-                    >
-                      {t('championship.drivers')}
-                    </Link>
-                    <Link
-                      to={{
-                        pathname: to(`/season/${parsedYear}/constructors${tabSuffix}`),
-                        search: location.search,
-                      }}
-                      aria-current={mode === 'constructors' ? 'page' : undefined}
-                      className={championshipLinkClass(mode === 'constructors')}
-                    >
-                      {t('championship.constructors')}
-                    </Link>
-                  </nav>
-                </div>
+              <div className="space-y-6">
+                <SeasonHeadline
+                  mode={mode}
+                  year={parsedYear}
+                  seasons={seasons}
+                  systems={systems}
+                  selectedSystem={scenario.system}
+                  realSystem={displayStandings?.realSystem ?? null}
+                  raceCount={displayStandings ? displayStandings.races.length : null}
+                  onYearChange={handleYearChange}
+                  onSystemChange={handleSystemChange}
+                  actions={
+                    <>
+                      <nav
+                        aria-label={t('championship.navAriaLabel')}
+                        className="inline-flex items-center border border-border bg-surface p-[3px]"
+                      >
+                        <Link
+                          to={{
+                            pathname: to(`/season/${parsedYear}${tabSuffix}`),
+                            search: location.search,
+                          }}
+                          aria-current={mode === 'drivers' ? 'page' : undefined}
+                          className={championshipLinkClass(mode === 'drivers')}
+                        >
+                          {t('championship.drivers')}
+                        </Link>
+                        <Link
+                          to={{
+                            pathname: to(`/season/${parsedYear}/constructors${tabSuffix}`),
+                            search: location.search,
+                          }}
+                          aria-current={mode === 'constructors' ? 'page' : undefined}
+                          className={championshipLinkClass(mode === 'constructors')}
+                        >
+                          {t('championship.constructors')}
+                        </Link>
+                      </nav>
+                      <button
+                        ref={scenarioButtonRef}
+                        type="button"
+                        aria-expanded={scenarioOpen}
+                        aria-haspopup="dialog"
+                        aria-label={
+                          activeScenarioCount === 0
+                            ? t('scenario.buttonLabel')
+                            : t('scenario.buttonAriaWithCount', { count: activeScenarioCount })
+                        }
+                        onClick={() => setScenarioOpen((prev) => !prev)}
+                        className={`inline-flex h-9 cursor-pointer items-center gap-2 border px-3.5 text-[13px] font-medium transition-[border-color,background-color,transform] active:translate-y-px ${
+                          scenarioOpen || activeScenarioCount > 0
+                            ? 'border-accent bg-accent/10 text-text'
+                            : 'border-border bg-surface text-text hover:border-border-strong'
+                        }`}
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5 text-muted">
+                          <path d="M2 4h7M12 4h2M2 12h3M8 12h6M9 2v4M5 10v4" stroke="currentColor" strokeWidth="1.5" fill="none" />
+                        </svg>
+                        <span>{t('scenario.buttonLabel')}</span>
+                        {activeScenarioCount > 0 && (
+                          <span
+                            aria-hidden="true"
+                            className="num inline-flex h-[18px] min-w-[18px] items-center justify-center bg-accent px-1 text-[10px] font-semibold leading-none text-bg"
+                          >
+                            {activeScenarioCount}
+                          </span>
+                        )}
+                      </button>
+                    </>
+                  }
+                />
 
                 {displayStandings ? (
                   <ChampionHeadline

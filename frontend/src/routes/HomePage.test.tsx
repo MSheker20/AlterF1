@@ -44,6 +44,39 @@ const HIGHLIGHTS: Highlight[] = [
   },
 ]
 
+function standings(system: string, rows: [string, string, string, number][]) {
+  return {
+    season: 2008,
+    system,
+    standings: rows.map(([driverId, driverName, driverCode, points], i) => ({
+      position: i + 1,
+      realPosition: null,
+      positionChange: null,
+      driverId,
+      driverName,
+      driverCode,
+      constructorId: 'ferrari',
+      constructorName: 'Ferrari',
+      points,
+      realPoints: null,
+      wins: 0,
+      podiums: 0,
+      results: [],
+    })),
+  }
+}
+
+const STANDINGS_2008: Record<string, unknown> = {
+  '2003': standings('2003', [
+    ['lewis-hamilton', 'Lewis Hamilton', 'HAM', 98],
+    ['felipe-massa', 'Felipe Massa', 'MAS', 97],
+  ]),
+  '1961': standings('1961', [
+    ['felipe-massa', 'Felipe Massa', 'MAS', 70],
+    ['lewis-hamilton', 'Lewis Hamilton', 'HAM', 68],
+  ]),
+}
+
 function jsonResponse(body: unknown, status = 200) {
   return Promise.resolve({ ok: status < 300, status, statusText: 'OK', json: async () => body })
 }
@@ -59,6 +92,10 @@ function stubApi(highlightsStatus = 200) {
       }
       if (url === '/api/v1/seasons') {
         return jsonResponse(SEASONS)
+      }
+      const match = /^\/api\/v1\/seasons\/2008\/standings\?system=(\d{4})$/.exec(url)
+      if (match && STANDINGS_2008[match[1]]) {
+        return jsonResponse(STANDINGS_2008[match[1]])
       }
       return jsonResponse({ status: 'UP' })
     }),
@@ -89,20 +126,55 @@ describe('HomePage', () => {
     vi.unstubAllGlobals()
   })
 
-  it('lists the seasons whose champion changes, newest first', async () => {
+  it('shows the changed seasons on the strip, newest selected, and switches on click', async () => {
     stubApi()
     renderHome()
 
-    const cards = await screen.findAllByRole('link', { name: /instead of/ })
-    expect(cards.map((c) => c.getAttribute('href'))).toEqual([
-      '/season/2008?system=1961',
-      '/season/1988?system=1991',
-    ])
+    const strip = await screen.findByRole('group', { name: /Seasons from 1950/ })
+    const marks = within(strip).getAllByRole('button')
+    expect(marks.map((m) => m.getAttribute('aria-label'))).toEqual(['1988', '2008'])
+    expect(within(strip).getByRole('button', { name: '2008' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(/In 2 seasons/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: '2008 under 1961 rules: Felipe Massa instead of Lewis Hamilton' }),
+    ).toHaveAttribute('href', '/season/2008?system=1961')
+
+    await userEvent.click(within(strip).getByRole('button', { name: '1988' }))
+
     const prost = screen.getByRole('link', {
       name: '1988 under 1991 rules: Alain Prost instead of Ayrton Senna',
     })
-    expect(within(prost).getByText('Senna P2')).toBeInTheDocument()
+    expect(prost).toHaveAttribute('href', '/season/1988?system=1991')
+    expect(within(prost).getByText('Senna finishes P2')).toBeInTheDocument()
+
+    // The large previous/next buttons step through the same seasons.
+    expect(screen.getByRole('button', { name: 'Previous changed season' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Next changed season' }))
+    expect(within(strip).getByRole('button', { name: '2008' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Next changed season' })).toBeDisabled()
+  })
+
+  it('features the biggest swing and flips it between the two systems', async () => {
+    stubApi()
+    renderHome()
+
+    // Both seasons drop the real champion to P2; the tie goes to the newer one.
+    const open = await screen.findByRole('link', { name: 'Open the 2008 season' })
+    expect(open).toHaveAttribute('href', '/season/2008?system=2003')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show the standings under 1961 rules' }))
+
+    expect(screen.getByRole('button', { name: 'Show the standings under 1961 rules' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'Play animation' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open the 2008 season' })).toHaveAttribute(
+      'href',
+      '/season/2008?system=1961',
+    )
+    const rows = await screen.findAllByRole('listitem')
+    expect(within(rows[0]).getByText('MAS')).toBeInTheDocument()
   })
 
   it('opens a season from the year picker', async () => {
@@ -111,10 +183,6 @@ describe('HomePage', () => {
 
     const select = await screen.findByRole('combobox', { name: 'Season' })
     await screen.findByRole('option', { name: '1988' })
-    expect(screen.getByRole('link', { name: '2008 constructors' })).toHaveAttribute(
-      'href',
-      '/season/2008/constructors',
-    )
     await userEvent.selectOptions(select, '1988')
 
     expect(await screen.findByTestId('location')).toHaveTextContent('/season/1988')

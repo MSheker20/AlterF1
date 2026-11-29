@@ -8,22 +8,22 @@ test.describe('AlterF1 smoke tests', () => {
       page.getByRole('heading', { level: 1, name: /Same races\. Different rules\./ }),
     ).toBeVisible()
 
+    // The strip marks every changed season; picking 1988 lists its alternative champions.
+    const strip = page.getByRole('group', { name: /Seasons from 1950/ })
+    await expect(strip.getByRole('button').first()).toBeVisible()
+    expect(await strip.getByRole('button').count()).toBeGreaterThanOrEqual(10)
+    await strip.getByRole('button', { name: '1988', exact: true }).click()
+
     const prost1988Link = page.getByRole('link', {
       name: '1988 under 1991 rules: Alain Prost instead of Ayrton Senna',
     })
     await expect(prost1988Link).toBeVisible()
 
-    const highlightsRegion = page.getByRole('region', {
-      name: 'Seasons where the champion changes',
-    })
-    const highlightCards = highlightsRegion.locator(':scope > ul > li')
-    expect(await highlightCards.count()).toBeGreaterThanOrEqual(10)
-
     await prost1988Link.click()
 
     await expect(page).toHaveURL(/\/season\/1988\?system=1991$/)
-    await expect(page.getByText('Champion changed', { exact: true })).toBeVisible()
-    await expect(page.getByText(/Champion changes: Prost\b.*instead of Senna\b/)).toBeVisible()
+    await expect(page.getByText('Under these rules', { exact: true })).toBeVisible()
+    await expect(page.getByText(/Champion changes: Prost\b.*instead of Senna\b/)).toBeAttached()
 
     const firstRow = page
       .getByRole('list', { name: 'Driver standings' })
@@ -40,7 +40,7 @@ test.describe('AlterF1 smoke tests', () => {
     await seasonSelect.selectOption('2021')
 
     await expect(page).toHaveURL(/\/season\/2021$/)
-    await expect(page.getByRole('heading', { level: 1, name: '2021 season' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /2021 season/ })).toBeVisible()
   })
 
   test('scenario panel removes Alain Prost and promotes Senna to P1', async ({ page }) => {
@@ -97,7 +97,7 @@ test.describe('AlterF1 smoke tests', () => {
   test('Turkish season page shows half-points note and switches to English', async ({ page }) => {
     await page.goto('/tr/season/1991?system=1991')
 
-    await expect(page.getByRole('heading', { level: 1, name: '1991 sezonu' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /1991 sezonu/ })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
 
     const notesButton = page.getByRole('button', { name: 'Bu puanlar hakkında' })
@@ -110,7 +110,7 @@ test.describe('AlterF1 smoke tests', () => {
 
     await expect(page).toHaveURL(/\/season\/1991\?system=1991$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page.getByRole('heading', { level: 1, name: '1991 season' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /1991 season/ })).toBeVisible()
   })
 
   test('about page lists all five systems and F1DB link', async ({ page }) => {
@@ -140,7 +140,7 @@ test.describe('AlterF1 smoke tests', () => {
     await champNav.getByRole('link', { name: 'Constructors' }).click()
 
     await expect(page).toHaveURL(/\/season\/1988\/constructors\?system=1991$/)
-    await expect(page.getByRole('heading', { level: 1, name: '1988 constructors' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /1988 constructors/ })).toBeVisible()
 
     const firstTeamRow = page
       .getByRole('list', { name: 'Constructor standings' })

@@ -153,9 +153,9 @@ export function TowerTab() {
                 type="button"
                 aria-pressed={effectiveMobileView === 'tower'}
                 onClick={() => setMobileView('tower')}
-                className={`flex-1 cursor-pointer rounded-[6px] px-4 py-1.5 text-xs font-semibold transition-colors sm:flex-none ${
+                className={`flex-1 cursor-pointer rounded-md px-4 py-1.5 text-xs font-medium transition-colors active:translate-y-px sm:flex-none ${
                   effectiveMobileView === 'tower'
-                    ? 'bg-surface-2 text-text ring-1 ring-inset ring-[#363d48]'
+                    ? 'bg-surface-3 text-text'
                     : 'text-muted hover:text-text'
                 }`}
               >
@@ -165,9 +165,9 @@ export function TowerTab() {
                 type="button"
                 aria-pressed={effectiveMobileView === 'compare'}
                 onClick={() => setMobileView('compare')}
-                className={`flex-1 cursor-pointer rounded-[6px] px-4 py-1.5 text-xs font-semibold transition-colors sm:flex-none ${
+                className={`flex-1 cursor-pointer rounded-md px-4 py-1.5 text-xs font-medium transition-colors active:translate-y-px sm:flex-none ${
                   effectiveMobileView === 'compare'
-                    ? 'bg-surface-2 text-text ring-1 ring-inset ring-[#363d48]'
+                    ? 'bg-surface-3 text-text'
                     : 'text-muted hover:text-text'
                 }`}
               >
@@ -239,21 +239,21 @@ function StandingsSkeleton({ isDesktop }: { isDesktop: boolean }) {
           : 'block'
       }
     >
-      <div className="overflow-hidden rounded-lg border border-border bg-bg">
-        <div className="h-8 border-b border-border bg-surface" />
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="h-9 border-b border-border bg-surface" />
         {SKELETON_ROW_KEYS.map((key) => (
           <div
             key={key}
-            className="grid h-11 grid-cols-[28px_4px_minmax(0,1fr)_56px_44px] items-center gap-x-2.5 border-b border-border/75 px-3.5"
+            className="grid h-11 grid-cols-[28px_3px_minmax(0,1fr)_56px_44px] items-center gap-x-2.5 border-b border-border-soft px-3.5 last:border-b-0"
           >
             <div className="ml-auto h-3.5 w-4 rounded bg-surface-2 motion-safe:animate-pulse" />
-            <div className="h-6 w-1 rounded-[2px] bg-surface-2 motion-safe:animate-pulse" />
+            <div className="h-5 w-[3px] bg-surface-2 motion-safe:animate-pulse" />
             <div className="space-y-1.5">
               <div className="h-3.5 w-12 rounded bg-surface-2 motion-safe:animate-pulse" />
-              <div className="h-2.5 w-20 rounded bg-surface motion-safe:animate-pulse" />
+              <div className="h-2.5 w-20 rounded bg-surface-2/60 motion-safe:animate-pulse" />
             </div>
             <div className="ml-auto h-3.5 w-8 rounded bg-surface-2 motion-safe:animate-pulse" />
-            <div className="ml-auto h-3 w-6 rounded bg-surface motion-safe:animate-pulse" />
+            <div className="ml-auto h-3 w-6 rounded bg-surface-2/60 motion-safe:animate-pulse" />
           </div>
         ))}
       </div>

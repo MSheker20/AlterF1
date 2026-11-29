@@ -99,12 +99,12 @@ export function CircuitsPage() {
 
   return (
     <SimplePage>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
-        <header className="space-y-1.5">
-          <h1 className="text-2xl font-bold tracking-tight text-text sm:text-3xl">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
+        <header className="flex flex-col gap-2">
+          <h1 className="m-0 text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.04em] text-text">
             {t('circuitsIndex.title')}
           </h1>
-          <p className="text-sm text-muted">{t('circuitsIndex.subtitle')}</p>
+          <p className="m-0 text-sm leading-relaxed text-muted sm:text-base">{t('circuitsIndex.subtitle')}</p>
         </header>
 
         <section className="space-y-3 rounded-lg border border-border bg-surface p-3.5 sm:p-4">
@@ -119,7 +119,7 @@ export function CircuitsPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t('circuitsIndex.searchPlaceholder')}
-                className="h-9 w-full rounded-lg border border-border bg-bg px-3 text-sm text-text placeholder:text-muted/75 transition-colors hover:border-[#363d48] focus:border-[#4b5563]"
+                className="h-9 w-full rounded-lg border border-border bg-bg px-3 text-sm text-text placeholder:text-muted/75 transition-colors hover:border-border-strong focus:border-border-strong"
               />
             </div>
 
@@ -132,7 +132,7 @@ export function CircuitsPage() {
                 aria-label={t('circuitsIndex.countryLabel')}
                 value={selectedCountry}
                 onChange={(event) => setSelectedCountry(event.target.value)}
-                className="h-9 w-full cursor-pointer rounded-lg border border-border bg-bg px-3 text-sm text-text transition-colors hover:border-[#363d48]"
+                className="h-9 w-full cursor-pointer rounded-lg border border-border bg-bg px-3 text-sm text-text transition-colors hover:border-border-strong"
               >
                 <option value="" className="bg-surface text-text">
                   {t('circuitsIndex.allCountries')}
@@ -150,15 +150,15 @@ export function CircuitsPage() {
             <div
               role="group"
               aria-label={t('circuitsIndex.typeLabel')}
-              className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-bg p-1"
+              className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-bg p-[3px]"
             >
               <button
                 type="button"
                 aria-pressed={selectedType === ''}
                 onClick={() => setSelectedType('')}
-                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                className={`h-8 cursor-pointer rounded-md px-2.5 text-xs font-medium transition-colors active:translate-y-px ${
                   selectedType === ''
-                    ? 'bg-surface-2 text-text ring-1 ring-inset ring-[#363d48]'
+                    ? 'bg-surface-3 text-text'
                     : 'text-muted hover:text-text'
                 }`}
               >
@@ -172,9 +172,9 @@ export function CircuitsPage() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedType(isSelected ? '' : type)}
-                    className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    className={`h-8 cursor-pointer rounded-md px-2.5 text-xs font-medium transition-colors active:translate-y-px ${
                       isSelected
-                        ? 'bg-surface-2 text-text ring-1 ring-inset ring-[#363d48]'
+                        ? 'bg-surface-3 text-text'
                         : 'text-muted hover:text-text'
                     }`}
                   >
@@ -185,7 +185,7 @@ export function CircuitsPage() {
             </div>
 
             <div className="flex items-center gap-3 text-xs text-muted">
-              <span className="tabular-nums">
+              <span className="num">
                 {circuitsQuery.data
                   ? t('circuitsIndex.countLine', {
                       shown: filteredCircuits.length,
@@ -197,7 +197,7 @@ export function CircuitsPage() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="cursor-pointer rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-text transition-colors hover:bg-surface-2"
+                  className="inline-flex h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
                 >
                   {t('circuitsIndex.clearFilters')}
                 </button>
@@ -221,7 +221,7 @@ export function CircuitsPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-3 cursor-pointer rounded-md border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-text transition-colors hover:border-[#3a4250]"
+                className="mt-3 inline-flex h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
               >
                 {t('circuitsIndex.clearFilters')}
               </button>
@@ -238,17 +238,17 @@ export function CircuitsPage() {
                 <li key={circuit.id}>
                   <Link
                     to={to(`/circuit/${circuit.id}`)}
-                    className="group flex h-full flex-col justify-between gap-3 rounded-lg border border-border bg-surface p-4 no-underline transition-colors hover:border-[#3a4250] hover:bg-surface-2"
+                    className="group flex h-full flex-col justify-between gap-3 rounded-lg border border-border bg-surface p-4 no-underline transition-colors hover:border-border-strong hover:bg-surface-2"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                         <div className="flex items-center gap-2">
                           {flag && (
                             <span aria-hidden="true" className="shrink-0 text-base leading-none">
                               {flag}
                             </span>
                           )}
-                          <span className="truncate text-sm font-bold text-text">
+                          <span className="truncate text-sm font-semibold text-text">
                             {circuit.name}
                           </span>
                         </div>
@@ -256,7 +256,7 @@ export function CircuitsPage() {
                           <p className="m-0 truncate text-xs text-muted">{placeLine}</p>
                         )}
                         {circuit.type && (
-                          <span className="inline-block rounded border border-border bg-bg px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">
+                          <span className="eyebrow inline-block w-fit rounded border border-border bg-bg px-1.5 py-1">
                             {circuitTypeLabel(t, circuit.type)}
                           </span>
                         )}
@@ -268,7 +268,7 @@ export function CircuitsPage() {
                       />
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-border/70 pt-2.5 text-xs tabular-nums text-muted">
+                    <div className="num flex items-center justify-between border-t border-border-soft pt-2.5 text-xs text-muted">
                       <span>{years}</span>
                       <span className="font-semibold text-text">
                         {t('circuitsIndex.races', { count: circuit.totalRacesHeld })}

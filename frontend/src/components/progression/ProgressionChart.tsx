@@ -26,11 +26,11 @@ import {
 import type { DriverLineStyle, ProgressionChartRow } from '../../lib/progression'
 import { teamColor } from '../../lib/teamColors'
 
-const DEFAULT_LINE_STYLE: DriverLineStyle = { color: '#9aa1ab', dashArray: undefined }
+const DEFAULT_LINE_STYLE: DriverLineStyle = { color: '#8b929c', dashArray: undefined }
 const DEFAULT_DOT_STYLE = { r: 2.5, strokeWidth: 0, fill: DEFAULT_LINE_STYLE.color }
 const DEFAULT_ACTIVE_DOT_STYLE = {
   r: 5,
-  stroke: '#0b0d10',
+  stroke: '#08090b',
   strokeWidth: 1.5,
   fill: DEFAULT_LINE_STYLE.color,
 }
@@ -118,7 +118,7 @@ export function ProgressionChart({
       const color = teamColor(entry.constructorId)
       map.set(entry.id, {
         dot: { r: 2.5, strokeWidth: 0, fill: color },
-        activeDot: { r: 5, stroke: '#0b0d10', strokeWidth: 1.5, fill: color },
+        activeDot: { r: 5, stroke: '#08090b', strokeWidth: 1.5, fill: color },
       })
     }
     return map
@@ -195,7 +195,7 @@ export function ProgressionChart({
       : 'insideTopRight'
 
   return (
-    <section aria-label={t('progression.sectionAriaLabel')} className="space-y-4">
+    <section aria-label={t('progression.sectionAriaLabel')} className="flex flex-col gap-4">
       {clinchSentence !== null && (
         <p className="m-0 text-sm font-medium text-text tabular-nums">{clinchSentence}</p>
       )}
@@ -222,29 +222,30 @@ export function ProgressionChart({
               bottom: rotateTicks ? 24 : 8,
             }}
           >
-            <CartesianGrid stroke="#262b33" strokeDasharray="3 3" vertical={false} />
+            <CartesianGrid stroke="#22262c" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="round"
               type="category"
               tickFormatter={(value: number | string) =>
                 raceCodeByRound.get(Number(value)) ?? String(value)
               }
-              stroke="#9aa1ab"
+              stroke="#8b929c"
               angle={rotateTicks ? -45 : 0}
               tick={{
-                fill: '#9aa1ab',
+                fill: '#8b929c',
                 fontSize: rotateTicks ? 10 : 11,
+                fontFamily: 'var(--font-mono)',
                 textAnchor: rotateTicks ? 'end' : 'middle',
               }}
               tickLine={false}
-              axisLine={{ stroke: '#262b33' }}
+              axisLine={{ stroke: '#22262c' }}
               minTickGap={rotateTicks ? 2 : 8}
               height={rotateTicks ? 48 : 30}
             />
             <YAxis
               domain={yAxisDomain}
-              stroke="#9aa1ab"
-              tick={{ fill: '#9aa1ab', fontSize: 11 }}
+              stroke="#8b929c"
+              tick={{ fill: '#8b929c', fontSize: 11, fontFamily: 'var(--font-mono)' }}
               tickLine={false}
               axisLine={false}
               width={44}
@@ -252,7 +253,7 @@ export function ProgressionChart({
             />
             <Tooltip
               isAnimationActive={!prefersReducedMotion}
-              cursor={{ stroke: '#3a4250', strokeWidth: 1, strokeDasharray: '3 3' }}
+              cursor={{ stroke: '#343a43', strokeWidth: 1, strokeDasharray: '3 3' }}
               content={(tooltipProps) => (
                 <ProgressionTooltip
                   tooltipProps={tooltipProps}
@@ -266,15 +267,16 @@ export function ProgressionChart({
             {data.clinch !== null && (
               <ReferenceLine
                 x={data.clinch.round}
-                stroke="#e10600"
+                stroke="#ff2e2e"
                 strokeDasharray="4 4"
                 strokeWidth={1.5}
                 label={{
                   value: t('progression.decidedLabel'),
                   position: clinchLabelPosition,
-                  fill: '#e10600',
+                  fill: '#ff5a50',
                   fontSize: 11,
-                  fontWeight: 700,
+                  fontFamily: 'var(--font-mono)',
+                  fontWeight: 600,
                 }}
               />
             )}
@@ -340,12 +342,12 @@ export function ProgressionChart({
       <div className="space-y-2.5 rounded-lg border border-border bg-surface p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-baseline gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+            <span className="eyebrow">
               {isConstructors
                 ? t('progression.constructorsLabel')
                 : t('progression.driversLabel')}
             </span>
-            <span className="text-xs tabular-nums text-muted">
+            <span className="num text-xs text-muted">
               {t('progression.shownCount', { count: visibleEntries.length })}
             </span>
           </div>
@@ -354,7 +356,7 @@ export function ProgressionChart({
             <button
               type="button"
               onClick={handleSelectTop5}
-              className="cursor-pointer rounded-md border border-border bg-surface-2 px-2.5 py-1 text-xs font-semibold text-text transition-colors hover:border-[#3a4250]"
+              className="inline-flex h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
             >
               {t('progression.top5Button')}
             </button>
@@ -362,7 +364,7 @@ export function ProgressionChart({
               type="button"
               onClick={handleClear}
               disabled={visibleEntries.length === 0}
-              className="cursor-pointer rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-muted transition-colors hover:border-[#3a4250] hover:bg-surface-2 hover:text-text disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3 text-xs font-medium text-muted transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-text active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45"
             >
               {t('progression.clearButton')}
             </button>
@@ -373,7 +375,7 @@ export function ProgressionChart({
           {data.entries.map((entry) => {
             const isVisible = visibleSet.has(entry.id)
             const style = lineStyles.get(entry.id) ?? {
-              color: '#9aa1ab',
+              color: '#8b929c',
               dashArray: undefined,
             }
             const finalPoints =
@@ -386,11 +388,11 @@ export function ProgressionChart({
                 aria-pressed={isVisible}
                 title={entry.name}
                 onClick={() => handleToggleEntry(entry.id)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-all ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors active:translate-y-px ${
                   isVisible
-                    ? 'border-[#3a4250] bg-surface-2 text-text'
+                    ? 'border-border-strong bg-surface-2 text-text'
                     : // Off: dim only the line sample, so the text keeps AA contrast.
-                      'border-border border-dashed bg-bg text-muted hover:border-[#3a4250] hover:text-text'
+                      'border-border border-dashed bg-bg text-muted hover:border-border-strong hover:text-text'
                 }`}
               >
                 <svg
@@ -412,13 +414,13 @@ export function ProgressionChart({
                 </svg>
                 {entry.code !== null ? (
                   <>
-                    <span className="font-bold uppercase tracking-[0.06em]">{entry.code}</span>
+                    <span className="num font-semibold uppercase tracking-[0.06em]">{entry.code}</span>
                     <span className="sr-only"> ({entry.name})</span>
                   </>
                 ) : (
-                  <span className="font-semibold">{entry.name}</span>
+                  <span className="font-medium">{entry.name}</span>
                 )}
-                <span className="tabular-nums text-muted">{formatPoints(finalPoints)}</span>
+                <span className="num text-muted">{formatPoints(finalPoints)}</span>
               </button>
             )
           })}
@@ -476,7 +478,7 @@ function ProgressionTooltip({
         isDriverCode,
         value: entry.value as number,
         position: item?.position ?? Number.POSITIVE_INFINITY,
-        color: style?.color ?? entry.color ?? '#e8eaed',
+        color: style?.color ?? entry.color ?? '#eceef1',
         dashArray: style?.dashArray,
       }
     })
@@ -492,15 +494,15 @@ function ProgressionTooltip({
   }
 
   return (
-    <div className="min-w-[152px] rounded-lg border border-border bg-surface/95 px-3 py-2 text-xs shadow-xl backdrop-blur-sm">
-      <p className="mb-1.5 border-b border-border/80 pb-1 text-[11px] font-bold uppercase tracking-[0.06em] tabular-nums text-muted">
+    <div className="min-w-[152px] rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-xl">
+      <p className="eyebrow mt-0 mb-1.5 border-b border-border pb-1.5">
         {round !== null ? t('progression.tooltipRound', { round, code: raceCode }) : raceCode}
       </p>
       <ul className="m-0 list-none space-y-1 p-0">
         {items.map((item) => (
           <li
             key={item.entryId || item.displayLabel}
-            className="flex items-center justify-between gap-4 tabular-nums"
+            className="flex items-center justify-between gap-4"
           >
             <span className="inline-flex items-center gap-1.5">
               <svg
@@ -523,14 +525,14 @@ function ProgressionTooltip({
               <span
                 className={
                   item.isDriverCode
-                    ? 'font-bold uppercase tracking-[0.06em] text-text'
-                    : 'font-semibold text-text'
+                    ? 'num font-semibold uppercase tracking-[0.06em] text-text'
+                    : 'font-medium text-text'
                 }
               >
                 {item.displayLabel}
               </span>
             </span>
-            <span className="font-semibold text-text">{formatPoints(item.value)}</span>
+            <span className="num font-semibold text-text">{formatPoints(item.value)}</span>
           </li>
         ))}
       </ul>

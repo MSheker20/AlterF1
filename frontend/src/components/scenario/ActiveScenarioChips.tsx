@@ -141,7 +141,7 @@ export function ActiveScenarioChips({
           type="button"
           aria-label={t('scenario.chipRemoveAria', { label: chip.label })}
           onClick={chip.onRemove}
-          className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text transition-colors hover:border-[#3d4552] hover:bg-surface-2"
+          className="group inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
         >
           <span>{chip.label}</span>
           <span

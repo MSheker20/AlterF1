@@ -51,11 +51,11 @@ function classifyResult(result: string): ResultTone {
 }
 
 const TONE_CELL_CLASSES: Record<ResultTone, string> = {
-  win: 'bg-gold/16 border-gold/55 text-gold font-bold',
-  podium: 'bg-silver/12 border-silver/40 text-silver font-bold',
-  points: 'bg-surface-2 border-[#343b46] text-text font-semibold',
-  other: 'bg-[#101318] border-border text-muted font-medium',
-  empty: 'bg-transparent border-dashed border-border text-muted/40 font-normal',
+  win: 'bg-gold/16 border-gold/55 text-gold font-semibold',
+  podium: 'bg-silver/12 border-silver/40 text-silver font-semibold',
+  points: 'bg-surface-2 border-border-strong text-text font-semibold',
+  other: 'bg-surface border-border text-muted font-medium',
+  empty: 'bg-transparent border-dashed border-border-soft text-muted/40 font-normal',
 }
 
 const TONE_GP_CLASSES: Record<ResultTone, string> = {
@@ -63,7 +63,7 @@ const TONE_GP_CLASSES: Record<ResultTone, string> = {
   podium: 'text-silver/85',
   points: 'text-muted',
   other: 'text-muted',
-  empty: 'text-[#5b6370]',
+  empty: 'text-muted/50',
 }
 
 const SKIPPED_CELL_CLASS =
@@ -98,7 +98,7 @@ export function RaceResultsGrid({
             <>
               <span
                 aria-hidden="true"
-                className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase leading-none tracking-[0.06em] ${gpClass}`}
+                className={`num inline-flex items-center gap-1 text-[10px] font-medium uppercase leading-none tracking-[0.08em] ${gpClass}`}
               >
                 <CircuitMap
                   layoutId={race.circuitLayoutId}
@@ -107,7 +107,7 @@ export function RaceResultsGrid({
                 />
                 <span>{race.code}</span>
               </span>
-              <span aria-hidden="true" className="text-[13px] leading-tight tabular-nums">
+              <span aria-hidden="true" className="num text-[13px] leading-tight">
                 {result === '' ? '—' : result}
               </span>
               <span className="sr-only">
@@ -123,7 +123,7 @@ export function RaceResultsGrid({
                 to={to(`/circuit/${race.circuitId}`)}
                 title={title}
                 onClick={onNavigate}
-                className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-[7px] border px-1 py-1.5 no-underline transition-colors hover:border-[#4b5563] ${cellClass}`}
+                className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1.5 no-underline transition-colors hover:border-border-strong hover:bg-surface-2 ${cellClass}`}
               >
                 {content}
               </Link>
@@ -134,7 +134,7 @@ export function RaceResultsGrid({
             <div
               key={race.round}
               title={title}
-              className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-[7px] border px-1 py-1.5 ${cellClass}`}
+              className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-md border px-1 py-1.5 ${cellClass}`}
             >
               {content}
             </div>
@@ -161,7 +161,7 @@ export function RaceResultsGrid({
                     ? `${race.round}. ${race.code} (${race.date}) — ${t('detail.raceSkippedSuffix')}`
                     : `${race.round}. ${race.code} (${race.date})`
                 }
-                className={`min-w-[38px] border-b border-border px-1 py-1.5 text-[10px] font-bold uppercase tracking-[0.06em] text-muted ${
+                className={`eyebrow min-w-[38px] border-b border-border px-1 py-1.5 ${
                   race.skipped ? 'opacity-45 line-through' : ''
                 }`}
               >
@@ -203,7 +203,7 @@ export function RaceResultsGrid({
                 <td key={race.round} className="px-[3px] py-2">
                   <span
                     aria-hidden="true"
-                    className={`inline-flex h-6 w-8 items-center justify-center rounded-[5px] border text-[11px] tabular-nums ${cellClass}`}
+                    className={`num inline-flex h-6 w-8 items-center justify-center rounded-md border text-[11px] ${cellClass}`}
                   >
                     {result === '' ? '—' : result}
                   </span>

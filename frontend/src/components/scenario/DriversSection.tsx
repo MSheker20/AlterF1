@@ -43,11 +43,11 @@ export function DriversSection({
   return (
     <fieldset className="m-0 border-0 p-0">
       <legend className="mb-2 flex w-full items-center justify-between gap-2 p-0">
-        <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">
+        <span className="eyebrow">
           {t('scenario.driversLegend')}
         </span>
         <span
-          className={`text-[11px] font-semibold tabular-nums ${
+          className={`num text-[11px] font-medium ${
             removedCount > 0 ? 'text-accent-text' : 'text-muted'
           }`}
         >
@@ -64,7 +64,7 @@ export function DriversSection({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder={t('scenario.driversSearchPlaceholder')}
-        className="mb-2 h-8 w-full rounded-md border border-border bg-bg px-2.5 text-xs text-text placeholder:text-muted/70 focus:border-[#3d4552]"
+        className="mb-2 h-9 w-full rounded-md border border-border bg-bg px-2.5 text-xs text-text placeholder:text-muted/70 transition-colors hover:border-border-strong focus:border-border-strong"
       />
 
       {filteredEntrants.length === 0 ? (
@@ -80,8 +80,8 @@ export function DriversSection({
             return (
               <label
                 key={entrant.driverId}
-                className={`flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs transition-colors hover:bg-surface ${
-                  isExcluded ? 'bg-surface/80 text-muted' : 'text-text'
+                className={`flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs transition-colors hover:bg-surface-2 ${
+                  isExcluded ? 'bg-surface text-muted' : 'text-text'
                 }`}
               >
                 <input
@@ -92,13 +92,13 @@ export function DriversSection({
                 />
                 <span
                   aria-hidden="true"
-                  className="h-4 w-1 shrink-0 rounded-[2px]"
+                  className="h-4 w-[3px] shrink-0"
                   style={{ backgroundColor: teamColor(entrant.constructorId) }}
                 />
                 {/* The code is visual only: the checkbox is named by the driver's full name. */}
                 <span
                   aria-hidden="true"
-                  className={`w-9 shrink-0 font-bold uppercase tracking-[0.06em] ${
+                  className={`num w-9 shrink-0 font-semibold uppercase tracking-[0.06em] ${
                     isExcluded ? 'line-through' : ''
                   }`}
                 >
