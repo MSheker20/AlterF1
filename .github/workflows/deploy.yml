@@ -1,0 +1,144 @@
+name: Deploy
+
+# Builds the production images and ships them to the server (PLAN.md §6, Dilim 9).
+# - After CI passes on main (merges, the weekly F1DB update PR) or from the Actions tab.
+# - On pull requests that touch the images, it only builds them, so a broken Dockerfile shows
+#   up before merge.
+# Nothing is deployed until the repository variable DEPLOY_ENABLED is "true" and the secrets
+# in infra/deploy/README.md exist.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - frontend/**
+      - backend/**
+      - infra/docker-compose.prod.yml
+      - infra/deploy/**
+      - .github/workflows/deploy.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  # Never cancel a deploy halfway; superseded PR builds can go.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io
+  BACKEND_IMAGE: ghcr.io/msheker20/alterf1-backend
+  WEB_IMAGE: ghcr.io/msheker20/alterf1-web
+
+jobs:
+  images:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (vars.DEPLOY_ENABLED == 'true' &&
+        (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # workflow_run runs on the default branch; build exactly the commit CI tested.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: |
+            ${{ env.BACKEND_IMAGE }}:${{ steps.sha.outputs.sha }}
+            ${{ env.BACKEND_IMAGE }}:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+      - name: Web image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          file: frontend/Dockerfile.prod
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: |
+            ${{ env.WEB_IMAGE }}:${{ steps.sha.outputs.sha }}
+            ${{ env.WEB_IMAGE }}:latest
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+  deploy:
+    needs: images
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.images.outputs.sha }}
+      - name: SSH key and known host
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Pinned host key: no trust-on-first-use from the runner.
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Copy the stack files
+        env:
+          TARGET: deploy@${{ secrets.DEPLOY_HOST }}
+        run: |
+          ssh_opts=(-i ~/.ssh/deploy_key -o BatchMode=yes)
+          # The F1DB pin travels with every deploy, so a merged update PR loads the new release.
+          scp "${ssh_opts[@]}" infra/docker-compose.prod.yml infra/deploy/deploy.sh "$TARGET:/opt/alterf1/"
+          scp "${ssh_opts[@]}" infra/f1db/f1db.env infra/f1db/load.sh "$TARGET:/opt/alterf1/f1db/"
+      - name: Pull and restart on the server
+        env:
+          TARGET: deploy@${{ secrets.DEPLOY_HOST }}
+          TAG: ${{ needs.images.outputs.sha }}
+          # Short-lived job token: the server can pull now and keeps no registry secret.
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$TARGET" \
+            "docker login ghcr.io -u '$GHCR_USER' --password-stdin >/dev/null && chmod +x /opt/alterf1/deploy.sh && /opt/alterf1/deploy.sh '$TAG'; status=\$?; docker logout ghcr.io >/dev/null; exit \$status"
+      - name: Smoke check
+        if: vars.SITE_URL != ''
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          TAG: ${{ needs.images.outputs.sha }}
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -fsS "$SITE_URL/api/v1/health" | grep -q '"status":"UP"'; then
+              curl -fsS -o /dev/null "$SITE_URL/"
+              echo "Site is up at $SITE_URL (images $TAG)"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Health check did not pass at $SITE_URL" >&2
+          exit 1

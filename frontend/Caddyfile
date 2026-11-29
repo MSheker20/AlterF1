@@ -1,0 +1,49 @@
+# Production web server (PLAN.md §6, Dilim 9): serves the built SPA, proxies the API and the
+# share images to the backend, and sends link-preview bots to the backend's /og/page/... HTML.
+# ALTERF1_SITE_ADDRESS is the public host name (Caddy then gets HTTPS certificates itself),
+# or ":80" for a plain-HTTP local test.
+
+{$ALTERF1_SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Inline styles come from the chart and motion libraries; scripts are same-origin only.
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# Link-preview crawlers do not run JavaScript (PLAN.md §2.4). Same bot list and page list as
+	# the Vite dev proxy in frontend/vite.config.ts; keep the two in step.
+	@preview {
+		method GET HEAD
+		header_regexp User-Agent (?i)(facebookexternalhit|facebot|twitterbot|whatsapp/|slackbot|linkedinbot|discordbot|telegrambot|skypeuripreview|redditbot|applebot|pinterestbot|embedly|vkshare|googlebot|bingbot|mastodon/)
+		path_regexp ^(/tr)?(/|/about/?|/season/\d{4}(/compare|/progression)?/?)?$
+	}
+	handle @preview {
+		rewrite * /og/page{uri}
+		reverse_proxy backend:8080
+	}
+
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle /og/* {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		root * /srv
+		# Hashed build files never change; index.html must always be fresh.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@html path / /index.html
+		header @html Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

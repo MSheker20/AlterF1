@@ -8,6 +8,7 @@ const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:8080'
 
 // Link-preview crawlers do not run JavaScript (PLAN.md §2.4): their page requests go to the
 // backend's /og/page/..., a small HTML page with Open Graph tags. Everyone else gets the SPA.
+// Production does the same in frontend/Caddyfile; keep the bot and page lists in step.
 const PREVIEW_BOTS =
   /facebookexternalhit|facebot|twitterbot|whatsapp\/|slackbot|linkedinbot|discordbot|telegrambot|skypeuripreview|redditbot|applebot|pinterestbot|embedly|vkshare|googlebot|bingbot|mastodon\//i
 

@@ -1,0 +1,14 @@
+# Production image: the built SPA served by Caddy (PLAN.md §6, Dilim 9).
+# The dev image (Vite dev server) stays in ./Dockerfile for the local compose stack.
+FROM node:26-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+# Type checking runs in CI (npm run typecheck); some tests import backend files that are
+# outside this build context, so the image only bundles.
+RUN npx vite build
+
+FROM caddy:2.10-alpine
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/dist /srv
