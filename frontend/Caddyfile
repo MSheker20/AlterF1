@@ -3,6 +3,13 @@
 # ALTERF1_SITE_ADDRESS is the public host name (Caddy then gets HTTPS certificates itself),
 # or ":80" for a plain-HTTP local test.
 
+{
+	# The container health check calls the admin API every 15 seconds; keep that out of the logs.
+	log default {
+		exclude admin.api
+	}
+}
+
 {$ALTERF1_SITE_ADDRESS::80} {
 	encode zstd gzip
 
