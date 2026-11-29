@@ -28,35 +28,35 @@ export function DriverProfilePage() {
 
   return (
     <SimplePage>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
         <div>
           <Link
             to={to('/drivers')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted no-underline transition-colors hover:text-text"
+            className="group inline-flex items-center gap-1.5 text-xs font-medium text-muted no-underline transition-colors hover:text-text"
           >
-            <span aria-hidden="true">←</span>
+            <span aria-hidden="true" className="transition-transform group-hover:-translate-x-1">←</span>
             <span>{t('driverProfile.backToList')}</span>
           </Link>
         </div>
 
         {isNotFound ? (
-          <section className="max-w-lg space-y-4">
-            <h1 className="text-2xl font-bold tracking-tight text-text">
+          <section className="flex max-w-lg flex-col gap-4">
+            <h1 className="m-0 text-3xl font-bold tracking-[-0.03em] text-text sm:text-4xl">
               {t('driverProfile.notFoundTitle')}
             </h1>
-            <p className="m-0 text-sm text-muted">
+            <p className="m-0 text-sm leading-relaxed text-muted sm:text-base">
               {t('driverProfile.notFoundDetail', { id: id ?? '' })}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 to={to('/drivers')}
-                className="inline-flex items-center rounded-md border border-border bg-surface-2 px-4 py-2 text-xs font-semibold text-text no-underline transition-colors hover:border-[#3a4250]"
+                className="inline-flex h-9 items-center rounded-md border border-border bg-surface px-4 text-xs font-medium text-text no-underline transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
               >
                 {t('driverProfile.backToList')}
               </Link>
               <Link
                 to={to('/')}
-                className="inline-flex items-center rounded-md border border-border px-4 py-2 text-xs font-semibold text-muted no-underline transition-colors hover:bg-surface-2 hover:text-text"
+                className="inline-flex h-9 items-center rounded-md border border-border bg-surface px-4 text-xs font-medium text-muted no-underline transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-text active:translate-y-px"
               >
                 {t('page.backHome')}
               </Link>
@@ -143,20 +143,20 @@ function DriverProfileContent({
 
   return (
     <>
-      <header className="space-y-4 rounded-lg border border-border bg-surface p-5 sm:p-6">
+      <header className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2.5">
               {flag && (
                 <span aria-hidden="true" className="text-2xl leading-none">
                   {flag}
                 </span>
               )}
-              <h1 className="text-2xl font-bold tracking-tight text-text sm:text-3xl">
+              <h1 className="m-0 text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.04em] text-text">
                 {driver.name}
               </h1>
               {driver.abbreviation && (
-                <span className="rounded border border-border bg-bg px-1.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-muted">
+                <span className="num rounded border border-border bg-bg px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted">
                   {driver.abbreviation}
                 </span>
               )}
@@ -168,7 +168,7 @@ function DriverProfileContent({
           </div>
 
           {driver.permanentNumber && (
-            <div className="inline-flex items-center rounded-lg border border-accent/40 bg-accent/10 px-3 py-1.5 text-xl font-extrabold tabular-nums tracking-tight text-accent-text">
+            <div className="num inline-flex items-center rounded-lg border border-accent/40 bg-accent/10 px-3 py-1.5 text-xl font-semibold tracking-tight text-accent-text">
               {t('driverProfile.permanentNumber', { number: driver.permanentNumber })}
             </div>
           )}
@@ -178,27 +178,27 @@ function DriverProfileContent({
           <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-3.5 text-xs">
             {driver.dateOfBirth && (
               <div className="flex items-baseline gap-1.5">
-                <dt className="font-semibold uppercase tracking-wider text-muted">
+                <dt className="eyebrow">
                   {t('driverProfile.born')}
                 </dt>
-                <dd className="m-0 text-text tabular-nums">
+                <dd className="num m-0 text-text">
                   {formatIsoDate(driver.dateOfBirth, lang)}
                 </dd>
               </div>
             )}
             {driver.dateOfDeath && (
               <div className="flex items-baseline gap-1.5">
-                <dt className="font-semibold uppercase tracking-wider text-muted">
+                <dt className="eyebrow">
                   {t('driverProfile.died')}
                 </dt>
-                <dd className="m-0 text-text tabular-nums">
+                <dd className="num m-0 text-text">
                   {formatIsoDate(driver.dateOfDeath, lang)}
                 </dd>
               </div>
             )}
             {driver.placeOfBirth && (
               <div className="flex items-baseline gap-1.5">
-                <dt className="font-semibold uppercase tracking-wider text-muted">
+                <dt className="eyebrow">
                   {t('driverProfile.birthPlace')}
                 </dt>
                 <dd className="m-0 text-text">{driver.placeOfBirth}</dd>
@@ -208,10 +208,10 @@ function DriverProfileContent({
         )}
       </header>
 
-      <section aria-labelledby="career-heading" className="space-y-3">
+      <section aria-labelledby="career-heading" className="flex flex-col gap-3">
         <h2
           id="career-heading"
-          className="text-xs font-bold uppercase tracking-wider text-muted"
+          className="eyebrow m-0"
         >
           {t('driverProfile.careerHeading')}
         </h2>
@@ -221,11 +221,11 @@ function DriverProfileContent({
               key={tile.label}
               className="rounded-lg border border-border bg-surface px-3.5 py-3"
             >
-              <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              <dt className="eyebrow">
                 {tile.label}
               </dt>
               <dd
-                className={`m-0 mt-1 text-xl font-bold tabular-nums ${
+                className={`num m-0 mt-1.5 text-2xl font-semibold ${
                   tile.highlight ? 'text-gold' : 'text-text'
                 }`}
               >
@@ -236,15 +236,15 @@ function DriverProfileContent({
         </dl>
       </section>
 
-      <section aria-labelledby="systems-heading" className="space-y-3">
+      <section aria-labelledby="systems-heading" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2
             id="systems-heading"
-            className="text-base font-bold tracking-tight text-text sm:text-lg"
+            className="m-0 text-2xl font-bold tracking-[-0.03em] text-text sm:text-3xl"
           >
             {t('driverProfile.systemsHeading')}
           </h2>
-          <p className="m-0 text-xs font-semibold tabular-nums text-muted">
+          <p className="num m-0 text-xs font-medium text-muted">
             {bestCount > 0
               ? t('driverProfile.systemsSummary', {
                   real: realCount,
@@ -255,20 +255,20 @@ function DriverProfileContent({
           </p>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-border bg-bg">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
           <table
             aria-labelledby="systems-heading"
             className="w-full min-w-[460px] border-collapse text-left text-sm"
           >
-            <thead className="bg-surface text-xs uppercase tracking-wider text-muted">
+            <thead className="border-b border-border bg-surface">
               <tr>
-                <th scope="col" className="w-36 px-4 py-2.5 font-semibold">
+                <th scope="col" className="eyebrow w-36 px-4 py-3">
                   {t('driverProfile.colSystem')}
                 </th>
-                <th scope="col" className="w-28 px-4 py-2.5 text-right font-semibold">
+                <th scope="col" className="eyebrow w-28 px-4 py-3 text-right">
                   {t('driverProfile.colTitles')}
                 </th>
-                <th scope="col" className="px-4 py-2.5 font-semibold">
+                <th scope="col" className="eyebrow px-4 py-3">
                   {t('driverProfile.colYears')}
                 </th>
               </tr>
@@ -279,13 +279,13 @@ function DriverProfileContent({
                 const label = systemLabel(t, normalizedId)
                 const delta = row.count - realCount
                 return (
-                  <tr key={row.system} className="border-t border-border/80">
-                    <th scope="row" className="px-4 py-3 font-semibold tabular-nums text-text">
+                  <tr key={row.system} className="border-b border-border-soft transition-colors last:border-b-0 hover:bg-surface-2">
+                    <th scope="row" className="num px-4 py-3 font-semibold text-text">
                       {t('driverProfile.systemRulesLabel', { system: label })}
                     </th>
-                    <td className="px-4 py-3 text-right tabular-nums">
+                    <td className="num px-4 py-3 text-right">
                       <span
-                        className={`text-base font-bold ${
+                        className={`text-base font-semibold ${
                           row.count > 0 ? 'text-gold' : 'text-muted'
                         }`}
                       >
@@ -293,8 +293,8 @@ function DriverProfileContent({
                       </span>
                       {delta !== 0 && (
                         <span
-                          className={`ml-1.5 text-xs font-bold ${
-                            delta > 0 ? 'text-ok' : 'text-err'
+                          className={`ml-1.5 text-xs font-semibold ${
+                            delta > 0 ? 'text-ok' : 'text-down'
                           }`}
                         >
                           {delta > 0 ? `+${delta}` : String(delta)}
@@ -303,7 +303,7 @@ function DriverProfileContent({
                     </td>
                     <td className="px-4 py-3">
                       {row.years.length === 0 ? (
-                        <span className="text-muted">—</span>
+                        <span className="num text-muted">—</span>
                       ) : (
                         <div className="flex flex-wrap gap-1.5">
                           {row.years.map((year) => {
@@ -317,9 +317,9 @@ function DriverProfileContent({
                                     ? t('driverProfile.realTitleSrOnly')
                                     : t('driverProfile.altTitleSrOnly')
                                 })`}
-                                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs tabular-nums no-underline transition-colors ${
+                                className={`num inline-flex items-center rounded-md border px-2 py-0.5 text-xs no-underline transition-colors active:translate-y-px ${
                                   isRealTitle
-                                    ? 'border-gold/55 bg-gold/15 font-bold text-gold hover:bg-gold/25'
+                                    ? 'border-gold/55 bg-gold/15 font-semibold text-gold hover:bg-gold/25'
                                     : 'border-accent/45 bg-accent/12 font-semibold text-accent-text hover:bg-accent/20'
                                 }`}
                               >
@@ -361,10 +361,10 @@ function DriverProfileContent({
         )}
       </section>
 
-      <section aria-labelledby="seasons-heading" className="space-y-3">
+      <section aria-labelledby="seasons-heading" className="flex flex-col gap-3">
         <h2
           id="seasons-heading"
-          className="text-base font-bold tracking-tight text-text sm:text-lg"
+          className="m-0 text-2xl font-bold tracking-[-0.03em] text-text sm:text-3xl"
         >
           {t('driverProfile.seasonsHeading')}
         </h2>
@@ -378,11 +378,11 @@ function DriverProfileContent({
               return (
                 <li
                   key={season.year}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3.5 py-2.5 transition-colors hover:border-border-strong hover:bg-surface-2"
                 >
                   <Link
                     to={to(`/season/${season.year}`)}
-                    className={`shrink-0 text-sm font-bold tabular-nums no-underline transition-colors hover:underline ${
+                    className={`num shrink-0 text-sm font-semibold no-underline transition-colors hover:text-accent-text hover:underline ${
                       isRealTitle ? 'text-gold' : 'text-text'
                     }`}
                   >
@@ -396,7 +396,7 @@ function DriverProfileContent({
                       >
                         <span
                           aria-hidden="true"
-                          className="h-3 w-1 shrink-0 rounded-[1px]"
+                          className="h-3.5 w-[3px] shrink-0"
                           style={{ backgroundColor: teamColor(constructor.id) }}
                         />
                         <span className="truncate">{constructor.name}</span>

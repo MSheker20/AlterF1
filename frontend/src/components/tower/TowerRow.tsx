@@ -57,9 +57,9 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
 
   const deltaColorClass =
     delta.direction === 'up'
-      ? 'font-bold text-ok'
+      ? 'font-semibold text-ok'
       : delta.direction === 'down'
-        ? 'font-bold text-err'
+        ? 'font-semibold text-down'
         : 'font-medium text-muted'
 
   const flashClass =
@@ -70,26 +70,26 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
         : ''
 
   const gridColsClass = hideDelta
-    ? 'grid-cols-[28px_4px_minmax(0,1fr)_56px]'
-    : 'grid-cols-[28px_4px_minmax(0,1fr)_56px_44px]'
+    ? 'grid-cols-[28px_3px_minmax(0,1fr)_56px]'
+    : 'grid-cols-[28px_3px_minmax(0,1fr)_56px_44px]'
 
   return (
     <motion.li
       layout="position"
       transition={ROW_TRANSITION}
-      className="border-b border-border/75 bg-bg"
+      className="border-b border-border-soft bg-surface last:border-b-0"
     >
       <button
         type="button"
         title={displayName}
         aria-expanded={isDesktop ? isExpanded : undefined}
         onClick={(event) => onSelect(row, event.currentTarget)}
-        className={`grid h-11 w-full cursor-pointer ${gridColsClass} items-center gap-x-2.5 px-3.5 text-left transition-colors hover:bg-surface focus-visible:bg-surface focus-visible:outline-offset-[-2px] ${
-          isExpanded || isSelected ? 'bg-surface' : ''
+        className={`grid h-11 w-full cursor-pointer ${gridColsClass} items-center gap-x-2.5 px-3.5 text-left transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-offset-[-2px] ${
+          isExpanded || isSelected ? 'bg-surface-2' : ''
         } ${flashClass}`}
       >
         <span
-          className={`text-right text-sm font-bold tabular-nums ${
+          className={`num text-right text-sm font-semibold ${
             row.position === 1 ? 'text-gold' : 'text-text'
           }`}
         >
@@ -98,13 +98,13 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
 
         <span
           aria-hidden="true"
-          className="block h-6 w-1 rounded-[2px]"
+          className="block h-5 w-[3px]"
           style={{ backgroundColor: color }}
         />
 
         {isDriver ? (
           <span className="flex min-w-0 flex-col justify-center gap-0.5">
-            <span className="truncate text-sm font-extrabold uppercase leading-none tracking-[0.08em] text-text">
+            <span className="num truncate text-sm font-semibold uppercase leading-none tracking-[0.06em] text-text">
               <span>{code}</span>
               <span className="sr-only"> ({row.driverName})</span>
             </span>
@@ -113,17 +113,17 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
             </span>
           </span>
         ) : (
-          <span className="truncate text-sm font-bold leading-tight text-text">
+          <span className="truncate text-sm font-semibold leading-tight text-text">
             {row.teamName}
           </span>
         )}
 
-        <span className="text-right text-sm font-bold tabular-nums text-text">
+        <span className="num text-right text-sm font-semibold text-text">
           {formatPoints(row.points)}
         </span>
 
         {!hideDelta && (
-          <span className={`text-right text-xs tabular-nums ${deltaColorClass}`}>
+          <span className={`num text-right text-xs ${deltaColorClass}`}>
             <span aria-hidden="true">{delta.text}</span>
             <span className="sr-only">{delta.ariaLabel}</span>
           </span>
@@ -131,18 +131,18 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
       </button>
 
       {isDesktop && isExpanded && (
-        <div className="border-t border-border/70 bg-surface px-3.5 py-3">
+        <div className="border-t border-border-soft bg-bg px-3.5 py-3">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
             <div className="flex min-w-0 items-center gap-2">
               <span
                 aria-hidden="true"
-                className="h-4 w-1 shrink-0 rounded-[2px]"
+                className="h-4 w-[3px] shrink-0"
                 style={{ backgroundColor: color }}
               />
               {isDriver ? (
                 <Link
                   to={to(`/driver/${row.driverId}`)}
-                  className="truncate text-sm font-semibold text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                  className="truncate text-sm font-semibold text-text underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent"
                 >
                   {displayName}
                 </Link>
@@ -152,11 +152,11 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
               {isDriver && <span className="text-xs text-muted">{row.constructorName}</span>}
             </div>
 
-            <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums text-muted">
+            <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
               {!hideDelta && (
                 <div className="flex items-baseline gap-1">
                   <dt>{t('detail.realLabel', { season })}:</dt>
-                  <dd className="font-semibold text-text">
+                  <dd className="num font-semibold text-text">
                     {row.realPoints !== null ? formatPoints(row.realPoints) : '—'}{' '}
                     <span className="font-normal text-muted">
                       (
@@ -176,7 +176,7 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
                   })}
                   :
                 </dt>
-                <dd className="font-semibold text-text">
+                <dd className="num font-semibold text-text">
                   {formatPoints(row.points)}{' '}
                   <span className="font-normal text-muted">
                     ({t('detail.positionBadge', { position: row.position })})
@@ -185,23 +185,23 @@ export function TowerRow<T extends StandingEntry = StandingRow>({
               </div>
               <div className="flex items-baseline gap-1">
                 <dt>{t('detail.winsLabel')}:</dt>
-                <dd className="font-semibold text-text">{row.wins}</dd>
+                <dd className="num font-semibold text-text">{row.wins}</dd>
               </div>
               <div className="flex items-baseline gap-1">
                 <dt>{t('detail.podiumsLabel')}:</dt>
-                <dd className="font-semibold text-text">{row.podiums}</dd>
+                <dd className="num font-semibold text-text">{row.podiums}</dd>
               </div>
             </dl>
           </div>
 
           {!isDriver && teamDrivers.length > 0 && (
             <div className="mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-              <span className="font-semibold text-muted">{t('detail.teamDriversLabel')}:</span>
+              <span className="font-medium text-muted">{t('detail.teamDriversLabel')}:</span>
               {teamDrivers.map((driver, idx) => (
                 <span key={driver.driverId} className="inline-flex items-center gap-1">
                   <Link
                     to={to(`/driver/${driver.driverId}`)}
-                    className="font-medium text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                    className="font-medium text-text underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent"
                   >
                     {driver.driverName}
                   </Link>

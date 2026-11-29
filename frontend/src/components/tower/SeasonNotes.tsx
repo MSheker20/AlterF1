@@ -61,7 +61,7 @@ export function SeasonNotes({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex cursor-pointer items-center gap-2 rounded-md py-1 pr-2 text-xs font-semibold text-muted transition-colors hover:text-text"
+        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md py-1 pr-2 text-xs font-medium text-muted transition-colors hover:text-text active:translate-y-px"
       >
         <span
           aria-hidden="true"
@@ -80,7 +80,7 @@ export function SeasonNotes({
           </ul>
           <Link
             to={to('/about')}
-            className="mt-2.5 inline-block text-text underline decoration-border underline-offset-4 hover:decoration-text"
+            className="mt-2.5 inline-block text-text underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-accent"
           >
             {t('notes.more')}
           </Link>

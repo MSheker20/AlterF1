@@ -139,14 +139,14 @@ export function DetailSheet({
         >
           <div
             aria-hidden="true"
-            className="mx-auto mb-1.5 mt-2.5 h-1 w-9 shrink-0 rounded-full bg-border"
+            className="mx-auto mb-1.5 mt-2.5 h-1 w-9 shrink-0 bg-border-strong"
           />
 
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 pb-3 pt-1">
             <div className="flex min-w-0 items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="h-9 w-1 shrink-0 rounded-[2px]"
+                className="h-9 w-[3px] shrink-0"
                 style={{ backgroundColor: teamColor(row.constructorId) }}
               />
               <div className="min-w-0">
@@ -155,7 +155,7 @@ export function DetailSheet({
                     <Link
                       to={to(`/driver/${row.driverId}`)}
                       onClick={onClose}
-                      className="text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                      className="text-text underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent"
                     >
                       {row.driverName}
                     </Link>
@@ -176,7 +176,7 @@ export function DetailSheet({
               type="button"
               aria-label={isDriver ? t('detail.closeSheet') : t('detail.closeSheetConstructors')}
               onClick={onClose}
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface-2 text-lg leading-none text-text transition-colors hover:border-[#3d4552]"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-lg leading-none text-muted transition-colors hover:border-border-strong hover:text-text active:translate-y-px"
             >
               &times;
             </button>
@@ -194,7 +194,7 @@ export function DetailSheet({
 
             {!isDriver && teamDrivers.length > 0 && (
               <div>
-                <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">
+                <h3 className="eyebrow mb-2">
                   {t('detail.teamDriversLabel')}
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -203,7 +203,7 @@ export function DetailSheet({
                       key={driver.driverId}
                       to={to(`/driver/${driver.driverId}`)}
                       onClick={onClose}
-                      className="inline-flex items-center rounded-md border border-border bg-bg px-2.5 py-1 text-xs font-semibold text-text no-underline transition-colors hover:border-[#3d4552] hover:text-accent-text"
+                      className="inline-flex h-8 items-center rounded-md border border-border bg-bg px-2.5 text-xs font-medium text-text no-underline transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-accent-text active:translate-y-px"
                     >
                       {driver.driverName}
                     </Link>
@@ -213,7 +213,7 @@ export function DetailSheet({
             )}
 
             <div>
-              <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">
+              <h3 className="eyebrow mb-2">
                 {t('detail.raceResultsHeading', { count: races.length })}
               </h3>
               <RaceResultsGrid
@@ -244,7 +244,7 @@ function SheetStats({ row, season, systemId, hideDelta }: SheetStatsProps) {
     delta.direction === 'up'
       ? 'text-ok'
       : delta.direction === 'down'
-        ? 'text-err'
+        ? 'text-down'
         : 'text-muted'
 
   return (
@@ -253,18 +253,18 @@ function SheetStats({ row, season, systemId, hideDelta }: SheetStatsProps) {
         hideDelta ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2 sm:grid-cols-4'
       }
     >
-      <div className="flex flex-col gap-0.5 rounded-lg border border-border bg-bg px-2.5 py-2">
-        <dt className="text-[10px] font-bold uppercase tracking-[0.05em] text-muted">
+      <div className="flex flex-col gap-1 rounded-lg border border-border bg-bg px-2.5 py-2">
+        <dt className="eyebrow">
           {t('detail.systemLabel', {
             context: systemContext(systemId),
             system: systemLabel(t, systemId),
           })}
         </dt>
-        <dd className="flex flex-col gap-0.5 tabular-nums">
-          <span className="flex items-baseline gap-1.5 text-[15px] font-bold text-text">
+        <dd className="num flex flex-col gap-0.5">
+          <span className="flex items-baseline gap-1.5 text-[15px] font-semibold text-text">
             <span>{formatPoints(row.points)}</span>
             {!hideDelta && (
-              <span className={`text-[11px] font-bold ${deltaColor}`}>
+              <span className={`text-[11px] font-semibold ${deltaColor}`}>
                 <span aria-hidden="true">{delta.text}</span>
                 <span className="sr-only">{delta.ariaLabel}</span>
               </span>
@@ -277,12 +277,12 @@ function SheetStats({ row, season, systemId, hideDelta }: SheetStatsProps) {
       </div>
 
       {!hideDelta && (
-        <div className="flex flex-col gap-0.5 rounded-lg border border-border bg-bg px-2.5 py-2">
-          <dt className="text-[10px] font-bold uppercase tracking-[0.05em] text-muted">
+        <div className="flex flex-col gap-1 rounded-lg border border-border bg-bg px-2.5 py-2">
+          <dt className="eyebrow">
             {t('detail.realLabel', { season })}
           </dt>
-          <dd className="flex flex-col gap-0.5 tabular-nums">
-            <span className="text-[15px] font-bold text-text">
+          <dd className="num flex flex-col gap-0.5">
+            <span className="text-[15px] font-semibold text-text">
               {row.realPoints !== null ? formatPoints(row.realPoints) : '—'}
             </span>
             <span className="text-[11px] font-normal text-muted">
@@ -294,18 +294,18 @@ function SheetStats({ row, season, systemId, hideDelta }: SheetStatsProps) {
         </div>
       )}
 
-      <div className="flex flex-col gap-0.5 rounded-lg border border-border bg-bg px-2.5 py-2">
-        <dt className="text-[10px] font-bold uppercase tracking-[0.05em] text-muted">
+      <div className="flex flex-col gap-1 rounded-lg border border-border bg-bg px-2.5 py-2">
+        <dt className="eyebrow">
           {t('detail.winsLabel')}
         </dt>
-        <dd className="text-[15px] font-bold tabular-nums text-text">{row.wins}</dd>
+        <dd className="num text-[15px] font-semibold text-text">{row.wins}</dd>
       </div>
 
-      <div className="flex flex-col gap-0.5 rounded-lg border border-border bg-bg px-2.5 py-2">
-        <dt className="text-[10px] font-bold uppercase tracking-[0.05em] text-muted">
+      <div className="flex flex-col gap-1 rounded-lg border border-border bg-bg px-2.5 py-2">
+        <dt className="eyebrow">
           {t('detail.podiumsLabel')}
         </dt>
-        <dd className="text-[15px] font-bold tabular-nums text-text">{row.podiums}</dd>
+        <dd className="num text-[15px] font-semibold text-text">{row.podiums}</dd>
       </div>
     </dl>
   )

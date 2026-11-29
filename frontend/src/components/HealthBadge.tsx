@@ -39,26 +39,26 @@ export function HealthBadge() {
       role="status"
       aria-live="polite"
       title={state.kind === 'error' ? state.message : undefined}
-      className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-sm text-muted"
+      className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-[11px] tracking-wide text-muted"
     >
       {state.kind === 'loading' && (
         <>
           <span
             aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-muted animate-pulse"
+            className="h-1.5 w-1.5 rounded-full bg-muted motion-safe:animate-pulse"
           />
           <span>Checking backend…</span>
         </>
       )}
       {state.kind === 'ok' && (
         <>
-          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ok" />
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
           <span>Backend UP · v{state.health.version}</span>
         </>
       )}
       {state.kind === 'error' && (
         <>
-          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-err" />
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-err" />
           <span>Backend unreachable</span>
         </>
       )}

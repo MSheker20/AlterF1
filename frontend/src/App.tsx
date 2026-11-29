@@ -47,13 +47,17 @@ function NotFoundPage() {
   const { to } = useLocalizedPath()
   return (
     <SimplePage>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-16 sm:px-6">
-        <h1 className="text-2xl font-bold tracking-tight text-text">{t('page.notFoundTitle')}</h1>
-        <p className="mt-2 text-sm text-muted">{t('page.notFoundDetail')}</p>
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-16 sm:px-6">
+        <h1 className="m-0 text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.04em] text-text">
+          {t('page.notFoundTitle')}
+        </h1>
+        <p className="mt-3 mb-0 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+          {t('page.notFoundDetail')}
+        </p>
         <div className="mt-6">
           <Link
             to={to('/')}
-            className="inline-flex items-center rounded-md border border-border bg-surface-2 px-4 py-2 text-xs font-semibold text-text no-underline transition-colors hover:border-[#3a4250]"
+            className="inline-flex h-9 items-center rounded-md border border-border bg-surface px-4 text-xs font-medium text-text no-underline transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
           >
             {t('page.backHome')}
           </Link>

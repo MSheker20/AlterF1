@@ -142,12 +142,12 @@ export function DriversPage() {
 
   return (
     <SimplePage>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
-        <header className="space-y-1.5">
-          <h1 className="text-2xl font-bold tracking-tight text-text sm:text-3xl">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
+        <header className="flex flex-col gap-2">
+          <h1 className="m-0 text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.04em] text-text">
             {t('driversIndex.title')}
           </h1>
-          <p className="text-sm text-muted">{t('driversIndex.subtitle')}</p>
+          <p className="m-0 text-sm leading-relaxed text-muted sm:text-base">{t('driversIndex.subtitle')}</p>
         </header>
 
         <section className="space-y-3 rounded-lg border border-border bg-surface p-3.5 sm:p-4">
@@ -162,7 +162,7 @@ export function DriversPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t('driversIndex.searchPlaceholder')}
-                className="h-9 w-full rounded-lg border border-border bg-bg px-3 text-sm text-text placeholder:text-muted/75 transition-colors hover:border-[#363d48] focus:border-[#4b5563]"
+                className="h-9 w-full rounded-lg border border-border bg-bg px-3 text-sm text-text placeholder:text-muted/75 transition-colors hover:border-border-strong focus:border-border-strong"
               />
             </div>
 
@@ -175,7 +175,7 @@ export function DriversPage() {
                 aria-label={t('driversIndex.nationalityLabel')}
                 value={selectedNationality}
                 onChange={(event) => setSelectedNationality(event.target.value)}
-                className="h-9 w-full cursor-pointer rounded-lg border border-border bg-bg px-3 text-sm text-text transition-colors hover:border-[#363d48]"
+                className="h-9 w-full cursor-pointer rounded-lg border border-border bg-bg px-3 text-sm text-text transition-colors hover:border-border-strong"
               >
                 <option value="" className="bg-surface text-text">
                   {t('driversIndex.allNationalities')}
@@ -198,10 +198,10 @@ export function DriversPage() {
               type="button"
               aria-pressed={selectedLetter === ''}
               onClick={() => setSelectedLetter('')}
-              className={`h-7 cursor-pointer rounded-md border px-2 text-xs font-semibold transition-colors ${
+              className={`num h-7 cursor-pointer rounded-md border px-2 text-xs font-medium transition-colors active:translate-y-px ${
                 selectedLetter === ''
-                  ? 'border-accent/60 bg-accent/15 text-accent-text'
-                  : 'border-border bg-bg text-muted hover:border-[#363d48] hover:text-text'
+                  ? 'border-accent bg-accent/10 text-accent-text'
+                  : 'border-border bg-bg text-muted hover:border-border-strong hover:text-text'
               }`}
             >
               {t('driversIndex.allLetters')}
@@ -216,10 +216,10 @@ export function DriversPage() {
                   disabled={!hasEntries}
                   aria-pressed={isSelected}
                   onClick={() => setSelectedLetter(isSelected ? '' : letter)}
-                  className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
+                  className={`num inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border text-xs font-medium transition-colors active:translate-y-px disabled:cursor-not-allowed disabled:opacity-30 ${
                     isSelected
-                      ? 'border-accent/60 bg-accent/15 text-accent-text'
-                      : 'border-border bg-bg text-muted hover:border-[#363d48] hover:text-text'
+                      ? 'border-accent bg-accent/10 text-accent-text'
+                      : 'border-border bg-bg text-muted hover:border-border-strong hover:text-text'
                   }`}
                 >
                   {letter}
@@ -229,7 +229,7 @@ export function DriversPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-            <span className="tabular-nums">
+            <span className="num">
               {driversQuery.data
                 ? t('driversIndex.countLine', {
                     shown: filteredDrivers.length,
@@ -241,7 +241,7 @@ export function DriversPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="cursor-pointer rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-text transition-colors hover:bg-surface-2"
+                className="inline-flex h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
               >
                 {t('driversIndex.clearFilters')}
               </button>
@@ -264,7 +264,7 @@ export function DriversPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-3 cursor-pointer rounded-md border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-text transition-colors hover:border-[#3a4250]"
+                className="mt-3 inline-flex h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
               >
                 {t('driversIndex.clearFilters')}
               </button>
@@ -276,7 +276,7 @@ export function DriversPage() {
               <section key={letter} aria-labelledby={`drivers-group-${letter}`} className="space-y-2.5">
                 <h2
                   id={`drivers-group-${letter}`}
-                  className="border-b border-border pb-1 text-xs font-bold uppercase tracking-wider text-muted"
+                  className="eyebrow border-b border-border pb-2"
                 >
                   {letter}
                 </h2>
@@ -288,7 +288,7 @@ export function DriversPage() {
                       <li key={driver.id}>
                         <Link
                           to={to(`/driver/${driver.id}`)}
-                          className="flex h-full items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3.5 py-2.5 no-underline transition-colors hover:border-[#3a4250] hover:bg-surface-2"
+                          className="group flex h-full items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3.5 py-2.5 no-underline transition-colors hover:border-border-strong hover:bg-surface-2"
                         >
                           <div className="flex min-w-0 items-center gap-2.5">
                             {flag && (
@@ -302,17 +302,17 @@ export function DriversPage() {
                                   {driver.name}
                                 </span>
                                 {driver.abbreviation && (
-                                  <span className="shrink-0 rounded bg-bg px-1 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted">
+                                  <span className="num shrink-0 rounded border border-border bg-bg px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted">
                                     {driver.abbreviation}
                                   </span>
                                 )}
                               </div>
-                              <span className="block text-xs tabular-nums text-muted">{years}</span>
+                              <span className="num block text-xs text-muted">{years}</span>
                             </div>
                           </div>
 
                           {driver.championships > 0 && (
-                            <span className="shrink-0 rounded-full border border-gold/45 bg-gold/12 px-2 py-0.5 text-[11px] font-bold tabular-nums text-gold">
+                            <span className="num shrink-0 rounded-md border border-gold/45 bg-gold/12 px-2 py-0.5 text-[11px] font-semibold text-gold">
                               {t('driversIndex.titles', { count: driver.championships })}
                             </span>
                           )}

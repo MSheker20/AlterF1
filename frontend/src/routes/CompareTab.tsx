@@ -110,25 +110,25 @@ function CompareSkeleton() {
   return (
     <div aria-busy="true" className="space-y-2.5">
       <div className="h-3.5 w-56 rounded bg-surface motion-safe:animate-pulse" />
-      <div className="overflow-hidden rounded-lg border border-border bg-bg">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="h-12 border-b border-border bg-surface" />
         {SKELETON_ROW_KEYS.map((key) => (
           <div
             key={key}
-            className="grid h-12 grid-cols-[180px_repeat(5,minmax(0,1fr))] items-center gap-3 border-b border-border/75 px-3"
+            className="grid h-12 grid-cols-[180px_repeat(5,minmax(0,1fr))] items-center gap-3 border-b border-border-soft px-3 last:border-b-0"
           >
             <div className="flex items-center gap-2">
               <div className="h-3.5 w-4 rounded bg-surface-2 motion-safe:animate-pulse" />
-              <div className="h-6 w-1 rounded-[2px] bg-surface-2 motion-safe:animate-pulse" />
+              <div className="h-5 w-[3px] bg-surface-2 motion-safe:animate-pulse" />
               <div className="space-y-1">
                 <div className="h-3 w-10 rounded bg-surface-2 motion-safe:animate-pulse" />
-                <div className="h-2.5 w-24 rounded bg-surface motion-safe:animate-pulse" />
+                <div className="h-2.5 w-24 rounded bg-surface-2/60 motion-safe:animate-pulse" />
               </div>
             </div>
             {[0, 1, 2, 3, 4].map((col) => (
               <div
                 key={col}
-                className="mx-auto h-6 w-10 rounded bg-surface motion-safe:animate-pulse"
+                className="mx-auto h-6 w-10 rounded bg-surface-2 motion-safe:animate-pulse"
               />
             ))}
           </div>

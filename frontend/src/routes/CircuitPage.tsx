@@ -29,35 +29,35 @@ export function CircuitPage() {
 
   return (
     <SimplePage>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
         <div>
           <Link
             to={to('/circuits')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted no-underline transition-colors hover:text-text"
+            className="group inline-flex items-center gap-1.5 text-xs font-medium text-muted no-underline transition-colors hover:text-text"
           >
-            <span aria-hidden="true">←</span>
+            <span aria-hidden="true" className="transition-transform group-hover:-translate-x-1">←</span>
             <span>{t('circuitDetail.backToList')}</span>
           </Link>
         </div>
 
         {isNotFound ? (
-          <section className="max-w-lg space-y-4">
-            <h1 className="text-2xl font-bold tracking-tight text-text">
+          <section className="flex max-w-lg flex-col gap-4">
+            <h1 className="m-0 text-3xl font-bold tracking-[-0.03em] text-text sm:text-4xl">
               {t('circuitDetail.notFoundTitle')}
             </h1>
-            <p className="m-0 text-sm text-muted">
+            <p className="m-0 text-sm leading-relaxed text-muted sm:text-base">
               {t('circuitDetail.notFoundDetail', { id: id ?? '' })}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 to={to('/circuits')}
-                className="inline-flex items-center rounded-md border border-border bg-surface-2 px-4 py-2 text-xs font-semibold text-text no-underline transition-colors hover:border-[#3a4250]"
+                className="inline-flex h-9 items-center rounded-md border border-border bg-surface px-4 text-xs font-medium text-text no-underline transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
               >
                 {t('circuitDetail.backToList')}
               </Link>
               <Link
                 to={to('/')}
-                className="inline-flex items-center rounded-md border border-border px-4 py-2 text-xs font-semibold text-muted no-underline transition-colors hover:bg-surface-2 hover:text-text"
+                className="inline-flex h-9 items-center rounded-md border border-border bg-surface px-4 text-xs font-medium text-muted no-underline transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-text active:translate-y-px"
               >
                 {t('page.backHome')}
               </Link>
@@ -125,14 +125,14 @@ function CircuitDetailContent({
   return (
     <>
       <header className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="min-w-0 flex-1 space-y-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-2.5">
             {flag && (
               <span aria-hidden="true" className="text-2xl leading-none">
                 {flag}
               </span>
             )}
-            <h1 className="text-2xl font-bold tracking-tight text-text sm:text-3xl">
+            <h1 className="m-0 text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.04em] text-text">
               {circuit.name}
             </h1>
           </div>
@@ -144,7 +144,7 @@ function CircuitDetailContent({
           {circuit.previousNames && (
             <dl className="m-0 border-t border-border pt-3 text-xs">
               <div className="flex flex-wrap items-baseline gap-1.5">
-                <dt className="font-semibold uppercase tracking-wider text-muted">
+                <dt className="eyebrow">
                   {t('circuitDetail.factPreviousNames')}:
                 </dt>
                 <dd className="m-0 text-text">{circuit.previousNames}</dd>
@@ -161,8 +161,8 @@ function CircuitDetailContent({
         />
       </header>
 
-      <section aria-labelledby="facts-heading" className="space-y-3">
-        <h2 id="facts-heading" className="text-xs font-bold uppercase tracking-wider text-muted">
+      <section aria-labelledby="facts-heading" className="flex flex-col gap-3">
+        <h2 id="facts-heading" className="eyebrow m-0">
           {t('circuitDetail.factsHeading')}
         </h2>
         <dl className="m-0 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
@@ -171,10 +171,10 @@ function CircuitDetailContent({
               key={tile.label}
               className="rounded-lg border border-border bg-surface px-3.5 py-3"
             >
-              <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              <dt className="eyebrow">
                 {tile.label}
               </dt>
-              <dd className="m-0 mt-1 text-base font-bold tabular-nums text-text sm:text-lg">
+              <dd className="num m-0 mt-1.5 text-base font-semibold text-text sm:text-lg">
                 {tile.value}
               </dd>
             </div>
@@ -183,8 +183,8 @@ function CircuitDetailContent({
       </section>
 
       {circuit.layouts.length > 0 && (
-        <section aria-labelledby="layouts-heading" className="space-y-3">
-          <h2 id="layouts-heading" className="text-xs font-bold uppercase tracking-wider text-muted">
+        <section aria-labelledby="layouts-heading" className="flex flex-col gap-3">
+          <h2 id="layouts-heading" className="eyebrow m-0">
             {t('circuitDetail.layoutsHeading')}
           </h2>
           <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
@@ -206,16 +206,16 @@ function CircuitDetailContent({
                   />
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold tabular-nums text-text">
+                      <span className="num text-sm font-semibold text-text">
                         {yearsText || '—'}
                       </span>
                       {isCurrent && (
-                        <span className="rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-text">
+                        <span className="rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-accent-text">
                           {t('circuitDetail.layoutCurrent')}
                         </span>
                       )}
                     </div>
-                    <dl className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-muted">
+                    <dl className="num m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                       {layout.length !== null && (
                         <div>
                           <dt className="sr-only">{t('circuitDetail.factLength')}</dt>
@@ -256,22 +256,22 @@ function CircuitDetailContent({
         >
           <h2
             id="top-drivers-heading"
-            className="mb-3 text-xs font-bold uppercase tracking-wider text-muted"
+            className="eyebrow mt-0 mb-3"
           >
             {t('circuitDetail.topDriversHeading')}
           </h2>
           {circuit.topDrivers.length === 0 ? (
             <p className="m-0 text-xs text-muted">{t('circuitDetail.noTopEntries')}</p>
           ) : (
-            <ol className="m-0 list-none space-y-1.5 p-0">
+            <ol className="m-0 list-none p-0">
               {circuit.topDrivers.map((entry, idx) => (
                 <li
                   key={entry.driverId}
-                  className="flex items-center justify-between gap-3 rounded-md bg-bg px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-3 border-b border-border-soft px-2 py-2.5 text-sm transition-colors last:border-b-0 hover:bg-surface-2"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`w-4 text-right text-xs font-bold tabular-nums ${
+                      className={`num w-4 text-right text-xs font-semibold ${
                         idx === 0 ? 'text-gold' : 'text-muted'
                       }`}
                     >
@@ -279,12 +279,12 @@ function CircuitDetailContent({
                     </span>
                     <Link
                       to={to(`/driver/${entry.driverId}`)}
-                      className="truncate font-semibold text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                      className="truncate font-semibold text-text underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent"
                     >
                       {entry.driverName}
                     </Link>
                   </span>
-                  <span className="shrink-0 text-xs font-bold tabular-nums text-muted">
+                  <span className="num shrink-0 text-xs font-semibold text-muted">
                     {t('circuitDetail.wins', { count: entry.wins })}
                   </span>
                 </li>
@@ -299,22 +299,22 @@ function CircuitDetailContent({
         >
           <h2
             id="top-constructors-heading"
-            className="mb-3 text-xs font-bold uppercase tracking-wider text-muted"
+            className="eyebrow mt-0 mb-3"
           >
             {t('circuitDetail.topConstructorsHeading')}
           </h2>
           {circuit.topConstructors.length === 0 ? (
             <p className="m-0 text-xs text-muted">{t('circuitDetail.noTopEntries')}</p>
           ) : (
-            <ol className="m-0 list-none space-y-1.5 p-0">
+            <ol className="m-0 list-none p-0">
               {circuit.topConstructors.map((entry, idx) => (
                 <li
                   key={entry.id}
-                  className="flex items-center justify-between gap-3 rounded-md bg-bg px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-3 border-b border-border-soft px-2 py-2.5 text-sm transition-colors last:border-b-0 hover:bg-surface-2"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`w-4 text-right text-xs font-bold tabular-nums ${
+                      className={`num w-4 text-right text-xs font-semibold ${
                         idx === 0 ? 'text-gold' : 'text-muted'
                       }`}
                     >
@@ -322,12 +322,12 @@ function CircuitDetailContent({
                     </span>
                     <span
                       aria-hidden="true"
-                      className="h-4 w-1 shrink-0 rounded-[1px]"
+                      className="h-4 w-[3px] shrink-0"
                       style={{ backgroundColor: teamColor(entry.id) }}
                     />
                     <span className="truncate font-semibold text-text">{entry.name}</span>
                   </span>
-                  <span className="shrink-0 text-xs font-bold tabular-nums text-muted">
+                  <span className="num shrink-0 text-xs font-semibold text-muted">
                     {t('circuitDetail.wins', { count: entry.wins })}
                   </span>
                 </li>
@@ -337,10 +337,10 @@ function CircuitDetailContent({
         </section>
       </div>
 
-      <section aria-labelledby="races-heading" className="space-y-3">
+      <section aria-labelledby="races-heading" className="flex flex-col gap-3">
         <h2
           id="races-heading"
-          className="text-base font-bold tracking-tight text-text sm:text-lg"
+          className="m-0 text-2xl font-bold tracking-[-0.03em] text-text sm:text-3xl"
         >
           {t('circuitDetail.racesHeading')}
         </h2>
@@ -348,26 +348,26 @@ function CircuitDetailContent({
         {circuit.races.length === 0 ? (
           <p className="m-0 text-sm text-muted">{t('circuitDetail.racesEmpty')}</p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-border bg-bg">
+          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
             <table
               aria-labelledby="races-heading"
               className="w-full min-w-[520px] border-collapse text-left text-sm"
             >
-              <thead className="bg-surface text-xs uppercase tracking-wider text-muted">
+              <thead className="border-b border-border bg-surface">
                 <tr>
-                  <th scope="col" className="w-20 px-4 py-2.5 font-semibold">
+                  <th scope="col" className="eyebrow w-20 px-4 py-3">
                     {t('circuitDetail.colYear')}
                   </th>
-                  <th scope="col" className="w-16 px-3 py-2.5 font-semibold">
+                  <th scope="col" className="eyebrow w-16 px-3 py-3">
                     {t('circuitDetail.colRound')}
                   </th>
-                  <th scope="col" className="px-4 py-2.5 font-semibold">
+                  <th scope="col" className="eyebrow px-4 py-3">
                     {t('circuitDetail.colGrandPrix')}
                   </th>
-                  <th scope="col" className="px-4 py-2.5 font-semibold">
+                  <th scope="col" className="eyebrow px-4 py-3">
                     {t('circuitDetail.colWinner')}
                   </th>
-                  <th scope="col" className="px-4 py-2.5 font-semibold">
+                  <th scope="col" className="eyebrow px-4 py-3">
                     {t('circuitDetail.colConstructor')}
                   </th>
                 </tr>
@@ -376,17 +376,17 @@ function CircuitDetailContent({
                 {circuit.races.map((race) => (
                   <tr
                     key={`${race.year}-${race.round}`}
-                    className="border-t border-border/80 transition-colors hover:bg-surface/60"
+                    className="border-b border-border-soft transition-colors last:border-b-0 hover:bg-surface-2"
                   >
-                    <th scope="row" className="px-4 py-2.5 font-bold tabular-nums">
+                    <th scope="row" className="num px-4 py-2.5 font-semibold">
                       <Link
                         to={to(`/season/${race.year}`)}
-                        className="text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                        className="text-text underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent"
                       >
                         {race.year}
                       </Link>
                     </th>
-                    <td className="px-3 py-2.5 text-xs font-semibold tabular-nums text-muted">
+                    <td className="num px-3 py-2.5 text-xs font-medium text-muted">
                       {t('circuitDetail.roundBadge', { round: race.round })}
                     </td>
                     <td className="px-4 py-2.5 text-text">
@@ -416,7 +416,7 @@ function CircuitDetailContent({
                                 {idx > 0 && <span className="text-muted"> / </span>}
                                 <Link
                                   to={to(`/driver/${driver.driverId}`)}
-                                  className="font-semibold text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                                  className="font-semibold text-text underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent"
                                 >
                                   {driver.driverName}
                                 </Link>
@@ -431,7 +431,7 @@ function CircuitDetailContent({
                         <span className="inline-flex items-center gap-2">
                           <span
                             aria-hidden="true"
-                            className="h-3.5 w-1 shrink-0 rounded-[1px]"
+                            className="h-3.5 w-[3px] shrink-0"
                             style={{ backgroundColor: teamColor(race.winnerConstructor.id) }}
                           />
                           <span className="text-text">{race.winnerConstructor.name}</span>

@@ -23,7 +23,7 @@ function ErrorBoundaryFallback() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="cursor-pointer rounded-md border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-text transition-colors hover:border-[#3a4250]"
+          className="inline-flex h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
         >
           {t('page.reload')}
         </button>

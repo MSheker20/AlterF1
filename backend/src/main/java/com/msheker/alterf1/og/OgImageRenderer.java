@@ -34,14 +34,14 @@ public class OgImageRenderer {
     static final int HEIGHT = 630;
     private static final int TOWER_ROWS = 8;
 
-    private static final Color BG = new Color(0x0b0d10);
-    private static final Color SURFACE = new Color(0x14171c);
-    private static final Color BORDER = new Color(0x262b33);
-    private static final Color TEXT = new Color(0xe8eaed);
-    private static final Color MUTED = new Color(0x8b93a1);
-    private static final Color ACCENT = new Color(0xe10600);
-    private static final Color UP = new Color(0x22c55e);
-    private static final Color DOWN = new Color(0xef4444);
+    private static final Color BG = new Color(0x08090b);
+    private static final Color SURFACE = new Color(0x0f1114);
+    private static final Color BORDER = new Color(0x22262c);
+    private static final Color TEXT = new Color(0xeceef1);
+    private static final Color MUTED = new Color(0x8b929c);
+    private static final Color ACCENT = new Color(0xff2e2e);
+    private static final Color UP = new Color(0x2fd36b);
+    private static final Color DOWN = new Color(0xff8a3d);
 
     private final TeamColors colors = TeamColors.load();
 
@@ -104,10 +104,10 @@ public class OgImageRenderer {
         int width = 436;
         int rowHeight = 52;
         g.setColor(SURFACE);
-        g.fillRoundRect(left, top, width, rowHeight * rows.size() + 16, 16, 16);
+        g.fillRect(left, top, width, rowHeight * rows.size() + 16);
         g.setColor(BORDER);
         g.setStroke(new BasicStroke(1.5f));
-        g.drawRoundRect(left, top, width, rowHeight * rows.size() + 16, 16, 16);
+        g.drawRect(left, top, width, rowHeight * rows.size() + 16);
 
         for (int i = 0; i < rows.size(); i++) {
             StandingLine row = rows.get(i);
@@ -122,7 +122,7 @@ public class OgImageRenderer {
             drawRight(g, String.valueOf(row.position()), left + 52, baseline);
 
             g.setColor(Color.decode(colors.hex(row.constructorId())));
-            g.fillRoundRect(left + 66, y + 12, 6, 30, 3, 3);
+            g.fillRect(left + 66, y + 12, 4, 30);
 
             g.setColor(TEXT);
             g.setFont(font(Font.BOLD, 26));
@@ -157,11 +157,7 @@ public class OgImageRenderer {
     }
 
     private static void brand(Graphics2D g) {
-        g.setColor(ACCENT);
-        g.fillRoundRect(64, 58, 8, 40, 4, 4);
-        g.setColor(TEXT);
-        g.setFont(font(Font.BOLD, 34));
-        g.drawString("AlterF1", 88, 90);
+        OgLogo.draw(g, 64, 50, 50, TEXT, ACCENT);
     }
 
     private static void footer(Graphics2D g, OgLanguage lang) {

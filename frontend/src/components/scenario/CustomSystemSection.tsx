@@ -203,8 +203,8 @@ export function CustomSystemSection({
   }
 
   return (
-    <fieldset className="m-0 space-y-3 border-0 p-0">
-      <legend className="mb-2 p-0 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">
+    <fieldset className="m-0 border-0 p-0">
+      <legend className="eyebrow mb-2 p-0">
         {t('scenario.customLegend')}
       </legend>
 
@@ -212,13 +212,13 @@ export function CustomSystemSection({
         type="button"
         disabled={rules === null}
         onClick={handleCreateFromCurrentRules}
-        className="w-full cursor-pointer rounded-md border border-border bg-surface-2 px-3 py-2 text-left text-xs font-semibold text-text transition-colors hover:border-[#3d4552] hover:bg-[#222731] disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-9 w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-left text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
       >
         {t('scenario.createFromCurrentRules')}
       </button>
 
       {isCustom && (
-        <div className="space-y-3 rounded-md border border-border bg-bg p-3">
+        <div className="mt-3 space-y-3 rounded-md border border-border bg-bg p-3">
           <div>
             <label
               htmlFor={pointsInputId}
@@ -237,8 +237,8 @@ export function CustomSystemSection({
               placeholder={t('scenario.customPointsPlaceholder')}
               aria-invalid={displayedPointsError ? true : undefined}
               aria-describedby={displayedPointsError ? pointsErrorId : undefined}
-              className={`h-8 w-full rounded-md border bg-surface px-2.5 text-xs tabular-nums text-text placeholder:text-muted/60 ${
-                displayedPointsError ? 'border-err' : 'border-border focus:border-[#3d4552]'
+              className={`num h-9 w-full rounded-md border bg-surface px-2.5 text-xs text-text placeholder:text-muted/60 transition-colors ${
+                displayedPointsError ? 'border-err' : 'border-border hover:border-border-strong focus:border-border-strong'
               }`}
             />
             {displayedPointsError && (
@@ -248,7 +248,7 @@ export function CustomSystemSection({
             )}
           </div>
 
-          <div className="border-t border-border/70 pt-3">
+          <div className="border-t border-border-soft pt-3">
             <ScenarioSwitch
               label={t('scenario.customFlLabel')}
               checked={custom.fastestLap}
@@ -261,7 +261,7 @@ export function CustomSystemSection({
             )}
           </div>
 
-          <div className="border-t border-border/70 pt-3">
+          <div className="border-t border-border-soft pt-3">
             <label
               htmlFor={sprintSelectId}
               className="mb-1 block text-xs font-medium text-text"
@@ -279,8 +279,8 @@ export function CustomSystemSection({
               }
               aria-invalid={sprintError ? true : undefined}
               aria-describedby={sprintError ? sprintErrorId : undefined}
-              className={`h-8 w-full cursor-pointer rounded-md border bg-surface px-2.5 text-xs text-text ${
-                sprintError ? 'border-err' : 'border-border focus:border-[#3d4552]'
+              className={`h-9 w-full cursor-pointer rounded-md border bg-surface px-2.5 text-xs text-text transition-colors ${
+                sprintError ? 'border-err' : 'border-border hover:border-border-strong focus:border-border-strong'
               }`}
             >
               <option value="none" className="bg-surface text-text">
@@ -300,7 +300,7 @@ export function CustomSystemSection({
             )}
           </div>
 
-          <div className="border-t border-border/70 pt-3">
+          <div className="border-t border-border-soft pt-3">
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor={bestCheckboxId}
@@ -331,8 +331,8 @@ export function CustomSystemSection({
                     onChange={(event) => handleBestNumberChange(event.target.value)}
                     aria-invalid={displayedBestError ? true : undefined}
                     aria-describedby={displayedBestError ? bestErrorId : undefined}
-                    className={`h-8 w-16 rounded-md border bg-surface px-2 text-right text-xs tabular-nums text-text ${
-                      displayedBestError ? 'border-err' : 'border-border focus:border-[#3d4552]'
+                    className={`num h-9 w-16 rounded-md border bg-surface px-2 text-right text-xs text-text transition-colors ${
+                      displayedBestError ? 'border-err' : 'border-border hover:border-border-strong focus:border-border-strong'
                     }`}
                   />
                 </div>

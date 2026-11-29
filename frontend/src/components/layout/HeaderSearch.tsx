@@ -239,7 +239,7 @@ export function HeaderSearch({ className = '' }: { className?: string }) {
             setActiveIndex(-1)
           }}
           onKeyDown={handleKeyDown}
-          className="h-9 w-full rounded-lg border border-border bg-surface pl-8 pr-3 text-xs text-text placeholder:text-muted/80 transition-colors hover:border-[#363d48] focus:border-[#4b5563]"
+          className="h-9 w-full rounded-lg border border-border bg-surface pl-8 pr-3 text-xs text-text placeholder:text-muted/80 transition-colors hover:border-border-strong focus:border-border-strong"
         />
       </div>
 

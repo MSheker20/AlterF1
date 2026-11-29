@@ -368,14 +368,14 @@ describe('SeasonPage', () => {
 
     renderSeasonPage('/season/1988?system=1991')
 
-    expect(screen.getByRole('heading', { level: 1, name: '1988 season' })).toBeInTheDocument()
+    // The title is a sentence with the year and system selects inside it.
+    expect(screen.getByRole('heading', { level: 1, name: /1988 season/ })).toBeInTheDocument()
     expect(
       await screen.findByText('Champion changes: Prost (112) instead of Senna (90)'),
     ).toBeInTheDocument()
     expect(await screen.findByText('1991 rules · 10-6-4-3-2-1')).toBeInTheDocument()
 
-    const system1961Button = screen.getByRole('button', { name: /^1961/ })
-    await user.click(system1961Button)
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Scoring system' }), '1961')
 
     await waitFor(() => {
       expect(screen.getByTestId('location-probe')).toHaveTextContent('/season/1988?system=1961')

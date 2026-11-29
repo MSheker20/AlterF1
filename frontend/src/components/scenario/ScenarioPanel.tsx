@@ -347,7 +347,7 @@ export function ScenarioPanel({
           {!isDesktop && (
             <div
               aria-hidden="true"
-              className="mx-auto mb-1.5 mt-2.5 h-1 w-9 shrink-0 rounded-full bg-border"
+              className="mx-auto mb-1.5 mt-2.5 h-1 w-9 shrink-0 bg-border-strong"
             />
           )}
 
@@ -365,7 +365,7 @@ export function ScenarioPanel({
               type="button"
               aria-label={t('scenario.closePanel')}
               onClick={onClose}
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface-2 text-lg leading-none text-text transition-colors hover:border-[#3d4552]"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-lg leading-none text-muted transition-colors hover:border-border-strong hover:text-text active:translate-y-px"
             >
               &times;
             </button>
@@ -425,7 +425,7 @@ export function ScenarioPanel({
             />
           </div>
 
-          <div className="space-y-2 border-t border-border bg-bg/60 px-4 py-3">
+          <div className="flex flex-col gap-2 border-t border-border bg-bg px-4 py-3">
             <p
               id={copyStatusId}
               aria-live="polite"
@@ -446,7 +446,7 @@ export function ScenarioPanel({
                 aria-labelledby={copyStatusId}
                 onFocus={(event) => event.currentTarget.select()}
                 onClick={(event) => event.currentTarget.select()}
-                className="h-8 w-full rounded-md border border-border bg-surface px-2.5 text-xs text-text focus:border-[#3d4552]"
+                className="h-9 w-full rounded-md border border-border bg-surface px-2.5 font-mono text-xs text-text focus:border-border-strong"
               />
             )}
 
@@ -456,7 +456,7 @@ export function ScenarioPanel({
                 onClick={() => {
                   void handleCopyLink()
                 }}
-                className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-md border border-border bg-surface-2 px-3 text-xs font-semibold text-text transition-colors hover:border-[#3d4552] hover:bg-[#222731]"
+                className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-md border border-border bg-surface px-3 text-xs font-medium text-text transition-colors hover:border-border-strong hover:bg-surface-2 active:translate-y-px"
               >
                 {copyState === 'copied' ? t('scenario.copied') : t('scenario.copyLink')}
               </button>
@@ -465,7 +465,7 @@ export function ScenarioPanel({
                 type="button"
                 disabled={!canReset}
                 onClick={handleReset}
-                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-border px-3.5 text-xs font-semibold text-muted transition-colors hover:border-[#3d4552] hover:bg-surface-2 hover:text-text disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-muted transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-text active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {t('scenario.reset')}
               </button>
