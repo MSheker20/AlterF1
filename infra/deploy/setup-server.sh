@@ -62,8 +62,8 @@ if ! command -v docker >/dev/null; then
 fi
 systemctl enable --now docker
 
-log "swap (${swap_size}) for small machines"
-if ! swapon --show | grep -q /swapfile; then
+log "swap (${swap_size}) for small machines, unless the image already has some"
+if [[ -z "$(swapon --show --noheadings)" ]]; then
   fallocate -l "$swap_size" /swapfile
   chmod 600 /swapfile
   mkswap /swapfile >/dev/null
@@ -85,7 +85,10 @@ log "SSH: keys only"
 # lock the owner out, so do it only when the account running this script can log in with a key.
 admin_home="$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)"
 if [[ -s "${admin_home}/.ssh/authorized_keys" ]] && grep -qE '^(ssh-|ecdsa-|sk-)' "${admin_home}/.ssh/authorized_keys"; then
-  cat > /etc/ssh/sshd_config.d/60-alterf1.conf <<'EOF'
+  # sshd keeps the first value it reads and reads these files in name order, so this must sort
+  # before provider files such as 50-cloud-init.conf (which turns passwords on).
+  rm -f /etc/ssh/sshd_config.d/60-alterf1.conf
+  cat > /etc/ssh/sshd_config.d/01-alterf1.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin prohibit-password
