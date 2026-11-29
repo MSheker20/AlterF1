@@ -1,4 +1,4 @@
-# Local dev image for docker compose (Vite dev server). A production image comes with deployment.
+# Local dev image for docker compose (Vite dev server). The production image is Dockerfile.prod.
 FROM node:26-alpine
 WORKDIR /app
 RUN chown node:node /app

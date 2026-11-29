@@ -71,9 +71,9 @@ to today and marks every season whose champion changes; pick one to see who wins
 .
 ├── backend/              # Spring Boot API and scoring engine
 ├── frontend/             # React + Vite web app
-├── infra/                # Docker Compose, F1DB loader and layout sync, env template
+├── infra/                # Docker Compose (dev and production), F1DB loader, deploy scripts
 ├── docs/                 # README images
-└── .github/workflows/    # CI (backend, frontend, end-to-end) and the weekly F1DB update
+└── .github/workflows/    # CI, deploy and the weekly F1DB update
 ```
 
 ## Run locally
@@ -113,6 +113,14 @@ cd frontend && npx playwright install chromium && npm run e2e   # needs the comp
 ```
 
 Set `E2E_BASE_URL` to run the end-to-end suite against another URL (default `http://localhost:5173`).
+
+## Deploy
+
+Production runs `infra/docker-compose.prod.yml`: Caddy (HTTPS, the built frontend, link-preview
+routing), the backend, the F1DB loader and PostgreSQL. The database can run on the same machine or
+on managed PostgreSQL. The `Deploy` workflow builds the images, pushes them to GHCR and restarts the
+server's stack after CI passes on `main`. Server setup for any Ubuntu VPS or for Azure for Students
+is in [infra/deploy/README.md](infra/deploy/README.md).
 
 ## API
 

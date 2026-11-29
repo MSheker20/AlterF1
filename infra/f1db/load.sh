@@ -103,7 +103,9 @@ PGOPTIONS='-c client_min_messages=warning' psql -q -v ON_ERROR_STOP=1 -X <<'SQL'
 
 SELECT format(
   CASE WHEN EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'ro_user')
-    THEN 'ALTER ROLE %I WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %L'
+    -- SUPERUSER/REPLICATION/BYPASSRLS are fixed at creation: changing them at all needs a
+    -- superuser, which managed PostgreSQL (Azure) does not give the admin login.
+    THEN 'ALTER ROLE %I WITH LOGIN NOCREATEDB NOCREATEROLE PASSWORD %L'
     ELSE 'CREATE ROLE %I WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %L'
   END, :'ro_user', :'ro_password')
 \gexec

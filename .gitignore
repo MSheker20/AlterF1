@@ -31,3 +31,6 @@ coverage/
 
 # --- F1DB download cache ---
 infra/f1db/.cache/
+
+# Azure provisioning writes the database admin password here (infra/deploy/azure/provision.sh).
+alterf1-db-admin-password.txt

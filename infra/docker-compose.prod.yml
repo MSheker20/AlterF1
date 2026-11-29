@@ -1,0 +1,118 @@
+# Production stack (PLAN.md §6, Dilim 9). On the server it lives in /opt/alterf1 next to .env,
+# deploy.sh and f1db/ (the same layout as infra/), and runs the images that
+# .github/workflows/deploy.yml builds. Guide: infra/deploy/README.md.
+#
+# Two database modes, chosen in .env:
+#   - On the same machine (any VPS): COMPOSE_PROFILES=localdb, DB_HOST=postgres.
+#   - Managed PostgreSQL (Azure Database for PostgreSQL): no profile, DB_HOST=<server>.postgres
+#     .database.azure.com, DB_SSLMODE=require.
+name: alterf1
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    profiles: ["localdb"]
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *logging
+
+  f1db-loader:
+    image: postgres:18-alpine
+    entrypoint: ["/bin/sh", "/f1db/load.sh"]
+    env_file:
+      - f1db/f1db.env
+    environment:
+      PGHOST: ${DB_HOST:-postgres}
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      PGSSLMODE: ${DB_SSLMODE:-disable}
+      ALTERF1_RO_PASSWORD: ${ALTERF1_RO_PASSWORD:?set in .env}
+    volumes:
+      - ./f1db/load.sh:/f1db/load.sh:ro
+      - f1db-cache:/cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    restart: "no"
+    logging: *logging
+
+  backend:
+    image: ${BACKEND_IMAGE:-ghcr.io/msheker20/alterf1-backend}:${IMAGE_TAG:?set by deploy.sh}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${DB_HOST:-postgres}:5432/${POSTGRES_DB}?sslmode=${DB_SSLMODE:-disable}
+      SPRING_DATASOURCE_USERNAME: alterf1_ro
+      SPRING_DATASOURCE_PASSWORD: ${ALTERF1_RO_PASSWORD:?set in .env}
+      SPRING_FLYWAY_USER: ${POSTGRES_USER}
+      SPRING_FLYWAY_PASSWORD: ${POSTGRES_PASSWORD}
+      # Absolute link-preview URLs never come from request headers in production.
+      ALTERF1_PUBLIC_ORIGIN: ${ALTERF1_PUBLIC_ORIGIN:?set in .env}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError}
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+      f1db-loader:
+        condition: service_completed_successfully
+        # A reload drops the f1db schema with its dependent views; restarting the
+        # backend re-runs Flyway, whose afterMigrate callback recreates them.
+        restart: true
+    healthcheck:
+      # The JRE image ships without curl/wget, so probe readiness over bash's /dev/tcp.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/readiness HTTP/1.0\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+    mem_limit: ${BACKEND_MEM_LIMIT:-900m}
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    image: ${WEB_IMAGE:-ghcr.io/msheker20/alterf1-web}:${IMAGE_TAG:?set by deploy.sh}
+    environment:
+      ALTERF1_SITE_ADDRESS: ${ALTERF1_SITE_ADDRESS:?set in .env}
+    ports:
+      - "${WEB_HTTP_PORT:-80}:80"
+      - "${WEB_HTTPS_PORT:-443}:443"
+      - "${WEB_HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      # Caddy's admin endpoint answers on localhost only.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  pgdata:
+  f1db-cache:
+  caddy-data:
+  caddy-config:
