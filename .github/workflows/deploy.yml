@@ -133,8 +133,9 @@ jobs:
           TAG: ${{ needs.images.outputs.sha }}
         run: |
           for _ in $(seq 1 30); do
-            if curl -fsS "$SITE_URL/api/v1/health" | grep -q '"status":"UP"'; then
-              curl -fsS -o /dev/null "$SITE_URL/"
+            # A per-request limit, so one stalled connection cannot eat the job's whole timeout.
+            if curl -fsS --max-time 20 "$SITE_URL/api/v1/health" | grep -q '"status":"UP"'; then
+              curl -fsS --max-time 20 -o /dev/null "$SITE_URL/"
               echo "Site is up at $SITE_URL (images $TAG)"
               exit 0
             fi
