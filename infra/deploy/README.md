@@ -9,21 +9,50 @@ The production stack is `infra/docker-compose.prod.yml`. It runs four services:
 
 The `Deploy` GitHub Actions workflow builds the images and pushes them to GHCR. It then copies the stack files to the server over SSH and restarts the stack. This happens after CI passes on `main`, or when you start it from the Actions tab.
 
-There are two ways to run the database:
+The database runs either in a PostgreSQL container on the same machine (`COMPOSE_PROFILES=localdb`, the default) or on managed PostgreSQL (`setup-server.sh --db-host …`).
 
-| | Any VPS (İlkbyte, Hetzner, …) | Azure for Students |
+## Sizing
+
+The whole stack fits on a 1 GB machine. In a local load test with 1 GB-VM container limits (backend 480 MB, PostgreSQL 200 MB, Caddy 64 MB), 1,826 requests ran with 4–8 parallel clients and there were no restarts or out-of-memory kills. The requests covered every season under every system (standings, compare, progression), the 60 drivers with the most starts, 8 circuits, and uncached scenario requests. The peaks were backend 316 MB, PostgreSQL 99 MB and Caddy 20 MB; `setup-server.sh` also adds 2 GB of swap. It writes these limits into `.env` itself, based on the machine's RAM.
+
+A typical API request sends 2–8 SQL queries. Keep the database in the same region as the backend: a database one region away adds that many network round trips to every request.
+
+## This deployment
+
+| | |
+| --- | --- |
+| Address | `alterf1.msheker.dev` |
+| DNS | Cloudflare (the `msheker.dev` zone). Add the `A` record as **DNS only** (grey cloud), so Caddy can get its Let's Encrypt certificate directly. |
+| Host | [İlkbyte](https://www.ilkbyte.com/kiralik-sunucu-paketlerimiz/cloud-sunucu) Cloud I: 2 vCPU, 2 GB RAM, 20 GB SSD, 1000 GB traffic a month, 4.49 USD a month (or 0.0062 USD an hour), in the Netinternet data centre in Denizli, Türkiye. One public IPv4 and one IPv6 address come with every server. |
+| System | Ubuntu 24.04 LTS (İlkbyte also offers 22.04 and 26.04; the scripts are written for 24.04) |
+| Database | On the server (`COMPOSE_PROFILES=localdb`); `setup-server.sh` picks the 2 GB memory limits |
+
+### Azure for Students (evaluated, not used)
+
+The subscription's policy allows `germanywestcentral`, `italynorth`, `francecentral`, `swedencentral` and `polandcentral`. The small B-series sizes, however, are open to this subscription only in `swedencentral`; elsewhere they are `NotAvailableForSubscription` (checked 2026-11-29). A `Standard_B2ats_v2` (2 vCPU, 1 GB) in `swedencentral` with the database on the VM would work. The stack was load-tested within that budget, and `azure/provision.sh` creates exactly that.
+
+Monthly pay-as-you-go prices in `swedencentral` (Azure retail price API, 2026-11-29), all paid from the student credit:
+
+| Item | USD/month | Note |
 | --- | --- | --- |
-| Machine | 2 GB RAM or more | `Standard_B1s` VM (1 GB, free for 12 months) |
-| Database | PostgreSQL container on the same machine (`COMPOSE_PROFILES=localdb`) | Azure Database for PostgreSQL Flexible Server, `B1ms` (free for 12 months) |
-| Setup | `setup-server.sh` | `azure/provision.sh`, then `setup-server.sh --db-host …` |
-
-Measured locally: the database is 77 MB, and the backend stays around 300 MB with a 640 MB limit.
+| `Standard_B2ats_v2` (2 vCPU, 1 GB) | 7.10 | In Azure's 12-month free VM allowance (750 h/month) |
+| `Standard_B2pls_v2` (2 vCPU, 4 GB, Arm) | 25.11 | Needs arm64 images |
+| `Standard_B2als_v2` (2 vCPU, 4 GB) | 28.40 | |
+| Static public IPv4 | 3.65 | |
+| 32 GB Standard SSD | ~2.40 | |
+| Managed PostgreSQL `B1ms` | ~13–15 | Only if the free hours are already used, as by CovertGift's server |
 
 ## 1. Create the server
 
 ### Option A: any VPS
 
-Create an Ubuntu 24.04 server with your SSH key and note its public IP.
+Create an Ubuntu 24.04 server with your SSH key and note its public IP. If the provider only gave you a root password, add your key first:
+
+```bash
+ssh-copy-id root@<server-ip>
+```
+
+`setup-server.sh` turns password login off only when the account running it has a key. Otherwise it leaves passwords on and prints a warning.
 
 ### Option B: Azure for Students
 
@@ -32,19 +61,13 @@ Create an Ubuntu 24.04 server with your SSH key and note its public IP.
 3. Run:
 
    ```bash
-   bash infra/deploy/azure/provision.sh --location germanywestcentral --ssh-key ~/.ssh/id_ed25519.pub
+   bash infra/deploy/azure/provision.sh --ssh-key ~/.ssh/id_ed25519.pub
    ```
 
-   It creates:
-   - a resource group,
-   - a `Standard_B1s` Ubuntu 24.04 VM with ports 80 and 443 open,
-   - a `B1ms` PostgreSQL 17 server that only the VM's address can reach, over TLS.
-
-   The database admin password is saved to `alterf1-db-admin-password.txt` in the current directory, never printed. The file is git-ignored.
-
-   Student subscriptions only allow some regions. If the script stops with a policy error, run it again with another `--location`, for example `swedencentral`, `polandcentral` or `northeurope`.
-
-Keep to the free sizes: `Standard_B1s`, a 64 GB disk, and `Standard_B1ms` with 32 GB. Check the free services page of your subscription, because the offer can change.
+   It creates a resource group and a `Standard_B2ats_v2` Ubuntu 24.04 VM in `swedencentral`, with a 32 GB Standard SSD, a static IP, and ports 80 and 443 open. Options:
+   - `--size Standard_B2als_v2` gives 4 GB of RAM.
+   - `--managed-db` also creates a `B1ms` PostgreSQL 17 server that only the VM can reach, over TLS. Its admin password goes to the git-ignored file `alterf1-db-admin-password.txt`.
+   - `--location` picks another region.
 
 ## 2. Create the deploy key
 
@@ -80,7 +103,7 @@ scp alterf1-db-admin-password.txt azureuser@<server-ip>:
 ssh azureuser@<server-ip> sudo bash setup-server.sh --domain alterf1.example.dev --deploy-key "$(cat alterf1-deploy.pub)" --db-host <server>.postgres.database.azure.com --db-user alterf1 --db-password-file alterf1-db-admin-password.txt
 ```
 
-Then delete the password file, both on the server and locally.
+With `--managed-db`, delete the password file afterwards, both on the server and locally.
 
 The script does the following:
 

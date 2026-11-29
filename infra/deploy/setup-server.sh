@@ -81,12 +81,20 @@ ufw allow 443/udp
 ufw --force enable
 
 log "SSH: keys only"
-cat > /etc/ssh/sshd_config.d/60-alterf1.conf <<'EOF'
+# Some providers hand over a server with a root password only. Turning passwords off then would
+# lock the owner out, so do it only when the account running this script can log in with a key.
+admin_home="$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)"
+if [[ -s "${admin_home}/.ssh/authorized_keys" ]] && grep -qE '^(ssh-|ecdsa-|sk-)' "${admin_home}/.ssh/authorized_keys"; then
+  cat > /etc/ssh/sshd_config.d/60-alterf1.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin prohibit-password
 EOF
-systemctl reload ssh
+  systemctl reload ssh
+else
+  echo "WARNING: ${SUDO_USER:-root} has no SSH key in ${admin_home}/.ssh/authorized_keys;" >&2
+  echo "         password login stays ON. Add your key (ssh-copy-id) and run this script again." >&2
+fi
 
 log "deploy user for GitHub Actions"
 if ! id deploy >/dev/null 2>&1; then
@@ -110,13 +118,24 @@ else
     db_password="$(tr -d '\r\n' < "$db_password_file")"
     profiles=""
     sslmode="require"
-    mem_line="BACKEND_MEM_LIMIT=640m"
   else
     db_password="$(openssl rand -hex 24)"
     db_host="postgres"
     profiles="localdb"
     sslmode="disable"
-    mem_line="# BACKEND_MEM_LIMIT=640m"
+  fi
+  # Memory limits by machine size. The 1 GB budget was load-tested (PLAN.md §6, Dilim 9).
+  mem_kb="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)"
+  if (( mem_kb < 1600000 )); then
+    if [[ -n "$profiles" ]]; then
+      mem_lines=$'BACKEND_MEM_LIMIT=480m\nPG_MEM_LIMIT=200m\nWEB_MEM_LIMIT=64m'
+    else
+      mem_lines=$'BACKEND_MEM_LIMIT=640m\nWEB_MEM_LIMIT=64m'
+    fi
+  elif (( mem_kb < 3200000 )); then
+    mem_lines=$'BACKEND_MEM_LIMIT=900m\nPG_MEM_LIMIT=384m\nPG_SHARED_BUFFERS=96MB\nPG_EFFECTIVE_CACHE_SIZE=512MB'
+  else
+    mem_lines=$'BACKEND_MEM_LIMIT=1200m\nPG_MEM_LIMIT=768m\nPG_SHARED_BUFFERS=256MB\nPG_EFFECTIVE_CACHE_SIZE=1GB'
   fi
   umask 077
   cat > "$env_file" <<EOF
@@ -130,7 +149,7 @@ POSTGRES_PASSWORD=${db_password}
 ALTERF1_RO_PASSWORD=${ro_password}
 ALTERF1_SITE_ADDRESS=${domain}
 ALTERF1_PUBLIC_ORIGIN=https://${domain}
-${mem_line}
+${mem_lines}
 IMAGE_TAG=
 EOF
   chown deploy:deploy "$env_file"

@@ -18,6 +18,17 @@ services:
   postgres:
     profiles: ["localdb"]
     image: postgres:18-alpine
+    # Small by default so the whole stack fits a 1 GB VM; raise them on bigger machines.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-48MB}
+      - -c
+      - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-192MB}
+      - -c
+      - work_mem=${PG_WORK_MEM:-4MB}
+      - -c
+      - max_connections=${PG_MAX_CONNECTIONS:-30}
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?set in .env}
       POSTGRES_USER: ${POSTGRES_USER:?set in .env}
@@ -29,7 +40,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-    mem_limit: 512m
+    mem_limit: ${PG_MEM_LIMIT:-256m}
     restart: unless-stopped
     logging: *logging
 
@@ -107,7 +118,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
-    mem_limit: 128m
+    mem_limit: ${WEB_MEM_LIMIT:-96m}
     restart: unless-stopped
     logging: *logging
 
