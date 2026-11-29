@@ -463,5 +463,10 @@
     "dataPrefix": "Veri ve pist çizimleri: ",
     "f1dbName": "F1DB",
     "licenseSuffix": " (CC BY 4.0)"
+  },
+  "health": {
+    "checking": "Sunucu kontrol ediliyor…",
+    "up": "Sunucu çalışıyor · v{{version}}",
+    "unreachable": "Sunucuya ulaşılamıyor"
   }
 }

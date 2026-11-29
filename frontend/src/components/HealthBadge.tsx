@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { fetchHealth, type Health } from '../api/health'
 
 type HealthState =
@@ -7,6 +8,7 @@ type HealthState =
   | { kind: 'error'; message: string }
 
 export function HealthBadge() {
+  const { t } = useTranslation()
   const [state, setState] = useState<HealthState>({ kind: 'loading' })
 
   useEffect(() => {
@@ -47,19 +49,19 @@ export function HealthBadge() {
             aria-hidden="true"
             className="h-1.5 w-1.5 rounded-full bg-muted motion-safe:animate-pulse"
           />
-          <span>Checking backend…</span>
+          <span>{t('health.checking')}</span>
         </>
       )}
       {state.kind === 'ok' && (
         <>
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
-          <span>Backend UP · v{state.health.version}</span>
+          <span>{t('health.up', { version: state.health.version })}</span>
         </>
       )}
       {state.kind === 'error' && (
         <>
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-err" />
-          <span>Backend unreachable</span>
+          <span>{t('health.unreachable')}</span>
         </>
       )}
     </div>

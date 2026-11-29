@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.msheker</groupId>
 	<artifactId>alterf1</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.3.0</version>
 	<name>alterf1</name>
 	<description>AlterF1 backend: F1 seasons under historical points systems</description>
 	<properties>

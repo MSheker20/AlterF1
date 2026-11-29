@@ -463,5 +463,10 @@
     "dataPrefix": "Data and circuit drawings: ",
     "f1dbName": "F1DB",
     "licenseSuffix": " (CC BY 4.0)"
+  },
+  "health": {
+    "checking": "Checking backend…",
+    "up": "Backend UP · v{{version}}",
+    "unreachable": "Backend unreachable"
   }
 }

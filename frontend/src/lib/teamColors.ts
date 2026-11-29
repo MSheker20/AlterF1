@@ -54,6 +54,17 @@ export const KNOWN_TEAM_COLORS: Readonly<Record<string, string>> = {
   wolf: '#ca8a04',
   fittipaldi: '#facc15',
   // Additional notable constructors across eras
+  // Gaps found by checking constructors with the most starts (Dilim 8 follow-up)
+  rb: '#6692ff',
+  'lotus-racing': '#15803d',
+  toleman: '#60a5fa',
+  ags: '#3b82f6',
+  connaught: '#166534',
+  hwm: '#15803d',
+  lancia: '#dc2626',
+  'talbot-lago': '#1e40af',
+  'simca-gordini': '#1d4ed8',
+  veritas: '#9ca3af',
   brawn: '#bef264',
   caterham: '#16a34a',
   marussia: '#ef4444',

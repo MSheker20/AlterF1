@@ -20,7 +20,8 @@ spring:
       roUser: ${spring.datasource.username}
 
 alterf1:
-  version: 0.0.1
+  # Filled in from the pom at build time (Spring Boot resource filtering, @…@ placeholders).
+  version: "@project.version@"
   # Public origin for absolute link-preview URLs (e.g. https://alterf1.example). Empty locally: taken
   # from the request. Set it once the site is public, so request headers cannot change these URLs.
   public-origin: ${ALTERF1_PUBLIC_ORIGIN:}
