@@ -17,12 +17,12 @@ describe('HealthBadge', () => {
 
   it('shows backend status and version when health check succeeds', async () => {
     const fetchMock = stubFetch(() =>
-      okResponse({ status: 'UP', service: 'alterf1-backend', version: '0.0.1' }),
+      okResponse({ status: 'UP', service: 'alterf1-backend', version: '1.3.0' }),
     )
 
     render(<HealthBadge />)
 
-    expect(await screen.findByText('Backend UP · v0.0.1')).toBeInTheDocument()
+    expect(await screen.findByText('Backend UP · v1.3.0')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/health', {
       signal: expect.any(AbortSignal),
     })
@@ -45,7 +45,7 @@ describe('HealthBadge', () => {
   })
 
   it('does not report UP when the backend answers with another status', async () => {
-    stubFetch(() => okResponse({ status: 'DOWN', service: 'alterf1-backend', version: '0.0.1' }))
+    stubFetch(() => okResponse({ status: 'DOWN', service: 'alterf1-backend', version: '1.3.0' }))
 
     render(<HealthBadge />)
 

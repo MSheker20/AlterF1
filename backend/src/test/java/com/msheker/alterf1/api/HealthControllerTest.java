@@ -29,6 +29,8 @@ class HealthControllerTest {
                 .hasStatusOk()
                 .bodyJson()
                 .extractingPath("$.version")
-                .isEqualTo("0.0.1");
+                .asString()
+                // The pom version, filtered into application.yaml; never the raw placeholder.
+                .matches("\\d+\\.\\d+\\.\\d+");
     }
 }
