@@ -1,6 +1,7 @@
 package com.msheker.alterf1.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.Arrays;
 import java.util.List;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import com.msheker.alterf1.support.AbstractF1dbIntegrationTest;
@@ -25,6 +27,9 @@ class DriversAndCircuitsApiIT extends AbstractF1dbIntegrationTest {
 
     @Autowired
     MockMvcTester mvc;
+
+    @Autowired
+    JdbcClient jdbc;
 
     @Test
     void driversListContainsAyrtonSennaWithThreeChampionships() {
@@ -261,15 +266,42 @@ class DriversAndCircuitsApiIT extends AbstractF1dbIntegrationTest {
 
     @Test
     void circuitLayoutsExcludeScheduledUnrunRacesWhileRacesListKeepsThem() {
-        // Lusail has a scheduled 2026 race with no RACE_RESULT rows yet in the pinned F1DB snapshot.
-        var response = assertThat(mvc.get().uri("/api/v1/circuits/lusail"))
+        // Pick a circuit/year that is scheduled in the pinned F1DB snapshot but has no results yet.
+        // Looked up from the data so the weekly F1DB update does not break the test when that race is run.
+        var unrun = jdbc.sql("""
+                SELECT circuit_id, year
+                FROM alterf1.circuit_races
+                GROUP BY circuit_id, year
+                HAVING count(winner_driver_id) = 0
+                ORDER BY year, circuit_id
+                LIMIT 1
+                """)
+                .query((rs, n) -> Map.entry(rs.getString("circuit_id"), rs.getInt("year")))
+                .optional();
+        // Nothing is scheduled-but-unrun right now (e.g. between the finale and the next calendar).
+        assumeTrue(unrun.isPresent(), "no scheduled race without results in this F1DB snapshot");
+        var circuitId = unrun.get().getKey();
+        int year = unrun.get().getValue();
+
+        int held = jdbc.sql("SELECT count(DISTINCT race_id) FROM alterf1.circuit_winners WHERE circuit_id = :c")
+                .param("c", circuitId)
+                .query(Integer.class)
+                .single();
+        int listed = jdbc.sql("SELECT count(*) FROM alterf1.circuit_races WHERE circuit_id = :c")
+                .param("c", circuitId)
+                .query(Integer.class)
+                .single();
+        assertThat(listed).isGreaterThan(held);
+
+        var response = assertThat(mvc.get().uri("/api/v1/circuits/" + circuitId))
                 .hasStatusOk()
                 .bodyJson();
 
-        response.extractingPath("$.totalRacesHeld").isEqualTo(4);
-        response.extractingPath("$.races[?(@.year == 2026)].winner").asArray().containsExactly((Object) null);
-        response.extractingPath("$.races[?(@.year == 2026)].coWinners[*]").asArray().isEmpty();
-        response.extractingPath("$.layouts[*].years[*]").asArray().doesNotContain(2026);
+        response.extractingPath("$.totalRacesHeld").isEqualTo(held);
+        response.extractingPath("$.races.length()").isEqualTo(listed);
+        response.extractingPath("$.races[?(@.year == " + year + ")].winner").asArray().containsExactly((Object) null);
+        response.extractingPath("$.races[?(@.year == " + year + ")].coWinners[*]").asArray().isEmpty();
+        response.extractingPath("$.layouts[*].years[*]").asArray().doesNotContain(year);
     }
 
     @Test
