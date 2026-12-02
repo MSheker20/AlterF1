@@ -126,20 +126,47 @@ jobs:
         run: |
           printf '%s' "$GHCR_TOKEN" | ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$TARGET" \
             "docker login ghcr.io -u '$GHCR_USER' --password-stdin >/dev/null && chmod +x /opt/alterf1/deploy.sh && /opt/alterf1/deploy.sh '$TAG'; status=\$?; docker logout ghcr.io >/dev/null; exit \$status"
-      - name: Smoke check
+      # The deploy decision is made on the server itself: the runner's network path to the host is
+      # not ours (a runner IP range can be filtered or rate-limited, which once failed a healthy
+      # deploy). --resolve keeps the real host name, so TLS and Caddy's routing are still exercised.
+      - name: Smoke check (on the server)
         if: vars.SITE_URL != ''
         env:
+          TARGET: deploy@${{ secrets.DEPLOY_HOST }}
           SITE_URL: ${{ vars.SITE_URL }}
           TAG: ${{ needs.images.outputs.sha }}
         run: |
+          host=${SITE_URL#*://}
+          host=${host%%/*}
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$TARGET" bash -s -- "$host" <<'REMOTE'
+          set -u
+          host=$1
+          resolve="$host:443:127.0.0.1"
           for _ in $(seq 1 30); do
             # A per-request limit, so one stalled connection cannot eat the job's whole timeout.
-            if curl -fsS --max-time 20 "$SITE_URL/api/v1/health" | grep -q '"status":"UP"'; then
-              curl -fsS --max-time 20 -o /dev/null "$SITE_URL/"
-              echo "Site is up at $SITE_URL (images $TAG)"
+            if curl -fsS --max-time 20 --resolve "$resolve" "https://$host/api/v1/health" | grep -q '"status":"UP"'; then
+              curl -fsS --max-time 20 --resolve "$resolve" -o /dev/null "https://$host/"
+              echo "Site is up on the server for $host"
               exit 0
             fi
             sleep 5
           done
-          echo "Health check did not pass at $SITE_URL" >&2
+          echo "Health check did not pass on the server for $host" >&2
           exit 1
+          REMOTE
+          echo "Images $TAG are serving."
+      # Reachability from outside is informative, not a deploy gate: a failure here is a
+      # network or DNS problem between GitHub and the host, not a bad release.
+      - name: Public reachability (warning only)
+        if: vars.SITE_URL != ''
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          for _ in $(seq 1 6); do
+            if curl -fsS --max-time 10 "$SITE_URL/api/v1/health" | grep -q '"status":"UP"'; then
+              echo "Site is reachable from the runner at $SITE_URL"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::$SITE_URL was not reachable from this runner. The server-side check passed, so the release is live; check DNS, the firewall or the host's network filtering."

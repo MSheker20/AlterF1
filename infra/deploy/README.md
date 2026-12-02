@@ -132,11 +132,11 @@ Running it again keeps the existing `.env`.
    | Variable | Value |
    | --- | --- |
    | `DEPLOY_ENABLED` | `true` |
-   | `SITE_URL` | `https://alterf1.example.dev`, used for the smoke check after each deploy |
+   | `SITE_URL` | `https://alterf1.example.dev`, used for the smoke check after each deploy (and its host name for the check that runs on the server) |
 
 ## 5. Deploy
 
-Run Actions → Deploy → Run workflow, or merge anything to `main`. On the first run, the loader downloads F1DB and loads it into the database, which takes about a minute. The workflow's smoke check then calls `/api/v1/health` and the home page.
+Run Actions → Deploy → Run workflow, or merge anything to `main`. On the first run, the loader downloads F1DB and loads it into the database, which takes about a minute. The workflow's smoke check then runs on the server over SSH and calls `/api/v1/health` and the home page through Caddy (`curl --resolve` to 127.0.0.1, so TLS and routing are exercised). A last step checks reachability from the GitHub runner; if that fails it only adds a warning, because it points to a network or DNS problem and not to a bad release.
 
 From then on:
 
