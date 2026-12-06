@@ -8,6 +8,12 @@
 	log default {
 		exclude admin.api
 	}
+	# Behind the shared edge Caddy (ALTERF1_SITE_ADDRESS=:80; infra/deploy/README.md "Sharing the
+	# server"), keep the client IP and X-Forwarded-Proto it sends, so link previews stay https.
+	# Only private addresses are trusted, so a public client cannot spoof these headers.
+	servers {
+		trusted_proxies static private_ranges
+	}
 }
 
 {$ALTERF1_SITE_ADDRESS::80} {

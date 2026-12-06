@@ -154,6 +154,30 @@ From then on:
   cd /opt/alterf1 && docker compose -f docker-compose.prod.yml logs -f backend
   ```
 
+## Sharing the server with other sites
+
+The İlkbyte server also runs [Sorla](https://github.com/MSheker20/Sorla) (`sorla.msheker.dev`). Only one program can own ports 80 and 443, so a shared **edge Caddy** takes them over and gets the certificates for both sites. AlterF1's own Caddy keeps its headers, link-preview routing and static files, but serves plain HTTP on a loopback port behind the edge:
+
+```
+internet ──80/443──> edge Caddy (/opt/edge, host network)
+                       ├─ alterf1.msheker.dev ──> 127.0.0.1:8088 ──> AlterF1 web (Caddy, :80)
+                       └─ sorla.msheker.dev   ──> 127.0.0.1:8081 ──> Sorla web (nginx)
+```
+
+The edge files live in the Sorla repository (`ops/edge/`: `Caddyfile`, `docker-compose.yml`, `cutover.sh`), because Sorla's `ops/setup-server.sh` installs them in `/opt/edge`. In AlterF1, edge mode is three keys in `/opt/alterf1/.env`; `cutover.sh` sets them after saving a copy of the file (`.env.pre-edge-<time>`):
+
+| Key | Standalone | Behind the edge |
+| --- | --- | --- |
+| `ALTERF1_SITE_ADDRESS` | `alterf1.msheker.dev` | `:80` |
+| `WEB_HTTP_PORT` | `80` | `127.0.0.1:8088` |
+| `WEB_HTTPS_PORT` | `443` | `127.0.0.1:8443` (unused, loopback only) |
+
+The workflow and `deploy.sh` need no changes: they copy `docker-compose.prod.yml` but keep `.env`, and the smoke check still calls `https://alterf1.msheker.dev` on the server, now through the edge. The Caddyfile trusts `X-Forwarded-*` only from private addresses (`trusted_proxies static private_ranges`), so behind the edge the backend still sees the visitor's IP and `https` (link previews keep their `https://` URLs). When it runs standalone, every client address is public and these headers are ignored.
+
+To go back to standalone: `/opt/edge/cutover.sh --rollback` restores the saved `.env`, stops the edge and gives 80/443 back to AlterF1.
+
+Memory with both stacks on the 2 GB machine: the AlterF1 limits from `setup-server.sh`, plus Sorla (PostgreSQL 320 MB, API 256 MB, nginx 64 MB) and the edge Caddy (96 MB). Tuning (one shared PostgreSQL, a smaller JVM heap) is a later step.
+
 ## Try it locally
 
 Build the images:
