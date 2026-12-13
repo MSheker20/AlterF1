@@ -31,9 +31,11 @@
 
 	# Link-preview crawlers do not run JavaScript (PLAN.md §2.4). Same bot list and page list as
 	# the Vite dev proxy in frontend/vite.config.ts; keep the two in step.
+	# Search crawlers (Googlebot, Bingbot) are left out on purpose: they render the SPA, and the
+	# preview page's 0-second meta refresh back to the same URL reads to them as a redirect loop.
 	@preview {
 		method GET HEAD
-		header_regexp User-Agent (?i)(facebookexternalhit|facebot|twitterbot|whatsapp/|slackbot|linkedinbot|discordbot|telegrambot|skypeuripreview|redditbot|applebot|pinterestbot|embedly|vkshare|googlebot|bingbot|mastodon/)
+		header_regexp User-Agent (?i)(facebookexternalhit|facebot|twitterbot|whatsapp/|slackbot|linkedinbot|discordbot|telegrambot|skypeuripreview|redditbot|applebot|pinterestbot|embedly|vkshare|mastodon/)
 		path_regexp ^(/tr)?(/|/about/?|/season/\d{4}(/compare|/progression)?/?)?$
 	}
 	handle @preview {
