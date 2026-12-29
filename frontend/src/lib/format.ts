@@ -195,3 +195,8 @@ export function fallbackDriverCode(driverCode: string, driverName: string): stri
   }
   return getSurname(driverName).replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() || 'DRV'
 }
+
+/** Joins names for a sentence: "Prost and Senna", "Prost, Senna ve Berger". */
+export function formatNameList(names: readonly string[], lang: string | undefined): string {
+  return new Intl.ListFormat(lang === 'tr' ? 'tr' : 'en', { type: 'conjunction' }).format(names)
+}

@@ -433,10 +433,10 @@ describe('SeasonPage', () => {
       if (url === '/api/v1/systems') {
         return jsonResponse(SYSTEMS)
       }
-      if (url === '/api/v1/seasons/2023/standings?system=1991&exclude=max-verstappen') {
+      if (url === '/api/v1/seasons/2023/standings?system=2010&exclude=max-verstappen') {
         return jsonResponse(STANDINGS_2023_WITHOUT_VER)
       }
-      if (url === '/api/v1/seasons/2023/standings?system=1991') {
+      if (url === '/api/v1/seasons/2023/standings?system=2010') {
         return jsonResponse(STANDINGS_2023_FULL)
       }
       if (url === '/api/v1/health') {
@@ -452,14 +452,14 @@ describe('SeasonPage', () => {
     const chip = screen.getByRole('button', { name: /Without VER/i })
     expect(chip).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/v1/seasons/2023/standings?system=1991&exclude=max-verstappen',
+      '/api/v1/seasons/2023/standings?system=2010&exclude=max-verstappen',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     )
 
     await user.click(chip)
 
     await waitFor(() => {
-      expect(screen.getByTestId('location-probe')).toHaveTextContent('/season/2023?system=1991')
+      expect(screen.getByTestId('location-probe')).toHaveTextContent('/season/2023?system=2010')
     })
     expect(screen.queryByRole('button', { name: /Without VER/i })).not.toBeInTheDocument()
     expect(await screen.findByText('Same champion: Verstappen (210)')).toBeInTheDocument()

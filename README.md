@@ -4,10 +4,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Data: F1DB CC BY 4.0](https://img.shields.io/badge/data-F1DB%20CC%20BY%204.0-lightgrey.svg)](https://github.com/f1db/f1db)
 
-**What if the 1988 title had been decided under 1991 rules?** AlterF1 replays every Formula 1 season
-since 1950 under five historical points systems and shows who would have been champion.
+**Who would have won the 2021 title without Max Verstappen?** AlterF1 takes any driver out of any
+Formula 1 season since 1950, scores it again under that year's rules and shows the new champion. It
+can also replay every season under five historical points systems.
 
-![Home page: the 1986 season flips between the real 1961 rules and the 1950 rules](docs/home.png)
+![Home page: the 2026 season without its champion](docs/home.png)
 
 ## What changes
 
@@ -19,17 +20,18 @@ since 1950 under five historical points systems and shows who would have been ch
 | 2008 | Lewis Hamilton (98) | Felipe Massa under 1950, 1961 and 1991 rules |
 | 2016 | Nico Rosberg (385) | Lewis Hamilton under 1950, 1961 and 1991 rules |
 
-The home page opens on the season with the biggest swing, where the real champion falls furthest
-under another system. Its standings flip between the two systems. Below it, a strip runs from 1950
-to today and marks every season whose champion changes; pick one to see who wins instead.
+The home page opens on the newest decided season with its champion taken out. Pick another season,
+remove or restore any driver, and open the full standings with the same drivers removed. Below it, a
+strip runs from 1950 to today and marks every season whose champion changes under another points
+system; pick one to see who wins instead.
 
 ![The 2008 season under 1991 rules: Massa instead of Hamilton](docs/season-2008.png)
 
 ## Features
 
-- **Season pages:** the title is the control. In "The [2008] season, under [1991] rules", the year
-  and the points system are selects. The real champion and the champion under the chosen rules sit
-  side by side above the standings.
+- **Season pages:** every season opens under the rules really used that year. The title is the
+  control: in "The [2008] season, under [1991] rules", the year and the points system are selects.
+  The real champion and the champion under the chosen rules sit side by side above the standings.
 - **Five points systems:** `1950`, `1961`, `1991`, `2003` and `2010`. Inside its own era each system
   applies that season's exact rules (best-N results, split seasons, shared drives, fastest lap,
   sprints). Outside its era it applies its standard rules, with best-N scaled to the season length.

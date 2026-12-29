@@ -78,7 +78,7 @@ class OgApiIT extends AbstractF1dbIntegrationTest {
     void homePageGetsTheSiteImage() {
         assertThat(mvc.get().uri("/og/page/")).hasStatusOk().bodyText()
                 .contains("/og/home.png?lang=en")
-                .contains("Same races. Different rules.");
+                .contains("Take a driver out.");
     }
 
     @Test
@@ -106,7 +106,7 @@ class OgApiIT extends AbstractF1dbIntegrationTest {
     @Test
     void aBadScenarioStillGivesAPreviewButIsNotCached() {
         var result = mvc.get().uri("/og/page/season/1988?system=1999").exchange();
-        assertThat(result).hasStatusOk().bodyText().contains("Same races. Different rules.");
+        assertThat(result).hasStatusOk().bodyText().contains("Take a driver out.");
         assertThat(result.getResponse().getHeader("Cache-Control")).contains("no-store");
     }
 }

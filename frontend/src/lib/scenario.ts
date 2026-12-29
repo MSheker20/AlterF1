@@ -49,8 +49,18 @@ const CUSTOM_SPRINT_MODES: readonly CustomSprintMode[] = ['none', '321', '8']
 const DECIMAL_TOKEN_RE = /^\d+(?:\.\d{1,2})?$/
 const POSITIVE_INT_RE = /^\d+$/
 
+/** First season of each system's era, newest first (ScoringSystem.java on the backend). */
+const SYSTEM_ERAS: readonly (readonly [firstSeason: number, system: BuiltinSystemId])[] = [
+  [2010, '2010'],
+  [2003, '2003'],
+  [1991, '1991'],
+  [1961, '1961'],
+  [1950, '1950'],
+]
+
+/** A season opens under the rules really used that year. */
 export function defaultSystemForYear(year: number | null): BuiltinSystemId {
-  return year !== null && year >= 2010 ? '1991' : '2010'
+  return SYSTEM_ERAS.find(([firstSeason]) => year !== null && year >= firstSeason)?.[1] ?? '2010'
 }
 
 export function isKnownSystemId(value: string | null | undefined): value is SystemId {
@@ -302,14 +312,19 @@ export function isDefaultScenario(scenario: Scenario): boolean {
   return countActive(scenario) === 0
 }
 
+/**
+ * Moving to another season: its own rules, unless the visitor had picked a different system on
+ * purpose. Removed drivers and races belong to the old season and are dropped.
+ */
 export function scenarioForYearChange(
   current: Scenario,
-  hasExplicitSystem: boolean,
+  currentYear: number | null,
   nextYear: number,
 ): Scenario {
+  const onOwnRules = current.system === defaultSystemForYear(currentYear)
   return {
     ...current,
-    system: hasExplicitSystem ? current.system : defaultSystemForYear(nextYear),
+    system: onOwnRules ? defaultSystemForYear(nextYear) : current.system,
     exclude: [],
     skip: [],
   }

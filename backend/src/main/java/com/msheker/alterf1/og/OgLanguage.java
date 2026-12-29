@@ -21,17 +21,17 @@ public enum OgLanguage {
 
         @Override
         String tagline() {
-            return "Replay every Formula 1 season since 1950 under five historical points systems.";
+            return "Remove any driver from any Formula 1 season since 1950 and score it again.";
         }
 
         @Override
         String homeTitle() {
-            return "Same races. Different rules.";
+            return "Take a driver out.";
         }
 
         @Override
         String homeAccent() {
-            return "A different champion.";
+            return "See who wins the title.";
         }
 
         @Override
@@ -82,17 +82,17 @@ public enum OgLanguage {
 
         @Override
         String tagline() {
-            return "1950'den bu yana her Formula 1 sezonunu beş tarihsel puan sistemiyle yeniden hesapla.";
+            return "1950'den bu yana istediğin sezondan pilot çıkar, yeniden hesapla.";
         }
 
         @Override
         String homeTitle() {
-            return "Aynı yarışlar. Farklı kurallar.";
+            return "Bir pilotu çıkar.";
         }
 
         @Override
         String homeAccent() {
-            return "Başka bir şampiyon.";
+            return "Şampiyon kim olurdu, gör.";
         }
 
         @Override

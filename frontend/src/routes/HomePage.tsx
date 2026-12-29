@@ -1,54 +1,56 @@
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { useHighlights } from '../api/highlights'
 import { useSeasons } from '../api/standings'
-import type { Highlight } from '../api/types'
+import type { Highlight, SeasonSummary } from '../api/types'
 import { SimplePage } from '../components/layout/SiteChrome'
 import { ErrorPanel } from '../components/season/ErrorPanel'
-import { YearSelect } from '../components/tower/YearSelect'
 import { useLocalizedPath } from '../i18n/useLocalizedPath'
 import { formatPoints, getSurname } from '../lib/format'
 import { teamColor } from '../lib/teamColors'
 
 // The card pulls in the motion library; loading it apart keeps the hero text on first paint.
-const FeaturedSeason = lazy(() =>
-  import('../components/home/FeaturedSeason').then((m) => ({ default: m.FeaturedSeason })),
+const RemoveDriver = lazy(() =>
+  import('../components/home/RemoveDriver').then((m) => ({ default: m.RemoveDriver })),
 )
 
 /**
- * The season to feature in the hero: the one where the real champion falls furthest under
- * another system; ties go to the most recent season.
+ * One-tap starting points; the result itself is always computed by the API. Webber and Kubica were
+ * not champions, yet without them the title goes to someone else.
  */
-function pickFeatured(highlights: readonly Highlight[]): { highlight: Highlight; system: string } | null {
-  let best: { highlight: Highlight; system: string; drop: number } | null = null
-  for (const highlight of highlights) {
-    for (const alt of highlight.alternatives) {
-      if (
-        best === null ||
-        alt.realChampionPosition > best.drop ||
-        (alt.realChampionPosition === best.drop && highlight.season > best.highlight.season)
-      ) {
-        best = { highlight, system: alt.system, drop: alt.realChampionPosition }
-      }
-    }
-  }
-  return best && { highlight: best.highlight, system: best.system }
+const EXAMPLES: readonly { year: number; driverId: string; surname: string }[] = [
+  { year: 2021, driverId: 'max-verstappen', surname: 'Verstappen' },
+  { year: 2012, driverId: 'mark-webber', surname: 'Webber' },
+  { year: 2008, driverId: 'robert-kubica', surname: 'Kubica' },
+]
+
+interface Removal {
+  year: number
+  excluded: string[]
 }
 
-/** Home page (PLAN.md §6, Dilim 8): hero with a live featured season, then the 1950→today strip. */
+/** Opens on the newest decided season with its champion already out, so the idea shows at once. */
+function withoutChampion(seasons: readonly SeasonSummary[], year: number): Removal {
+  const champion = seasons.find((s) => s.year === year)?.champion
+  return { year, excluded: champion ? [champion.driverId] : [] }
+}
+
+/** Home page: remove a driver from a season (main feature), then the seasons the rules change. */
 export function HomePage() {
   const { t } = useTranslation()
-  const { to } = useLocalizedPath()
-  const navigate = useNavigate()
   const highlightsQuery = useHighlights()
   const seasonsQuery = useSeasons()
 
-  const highlights = useMemo(() => highlightsQuery.data ?? [], [highlightsQuery.data])
+  const highlights = highlightsQuery.data ?? []
   const seasons = seasonsQuery.data ?? []
   const latestYear = seasons.reduce((max, s) => Math.max(max, s.year), 0) || null
-  const featured = useMemo(() => pickFeatured(highlights), [highlights])
+  const latestDecided = seasons.reduce((max, s) => (s.champion ? Math.max(max, s.year) : max), 0)
+
+  const [chosen, setChosen] = useState<Removal | null>(null)
+  const startYear = latestDecided || latestYear
+  const removal = chosen ?? (startYear !== null ? withoutChampion(seasons, startYear) : null)
 
   return (
     <SimplePage>
@@ -66,44 +68,69 @@ export function HomePage() {
               </h1>
               <p className="m-0 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
                 {t('home.intro')}
-                {highlightsQuery.data && <> {t('home.countLine', { count: highlights.length })}</>}
               </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <YearSelect
-                  seasons={seasons}
-                  selectedYear={null}
-                  disabled={!seasonsQuery.data}
-                  variant="primary"
-                  onChange={(year) => navigate(to(`/season/${year}`))}
-                />
-                <Link
-                  to={to('/about')}
-                  className="group inline-flex h-12 items-center gap-2 px-2 text-sm font-medium text-muted no-underline transition-colors hover:text-text"
-                >
-                  {t('home.ctaAbout')}
-                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
-                    →
-                  </span>
-                </Link>
+              <div className="flex flex-col gap-3">
+                <span id="examples-label" className="eyebrow">
+                  {t('home.examplesLabel')}
+                </span>
+                <div role="group" aria-labelledby="examples-label" className="flex flex-wrap gap-2">
+                  {EXAMPLES.map(({ year, driverId, surname }) => {
+                    const active =
+                      removal?.year === year &&
+                      removal.excluded.length === 1 &&
+                      removal.excluded[0] === driverId
+                    return (
+                      <button
+                        key={year}
+                        type="button"
+                        aria-pressed={active}
+                        disabled={removal === null}
+                        onClick={() => setChosen({ year, excluded: [driverId] })}
+                        className={`h-11 cursor-pointer border px-4 text-sm font-medium text-text transition-colors active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${
+                          active
+                            ? 'border-accent bg-accent/10'
+                            : 'border-border bg-surface hover:border-border-strong'
+                        }`}
+                      >
+                        {t('home.exampleLink', { year, surname })}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
             </div>
 
-            {highlightsQuery.isError ? (
+            {seasonsQuery.isError ? (
               <ErrorPanel
-                title={t('home.loadError')}
+                title={t('home.seasonsError')}
                 detail=""
-                onRetry={() => void highlightsQuery.refetch()}
+                onRetry={() => void seasonsQuery.refetch()}
               />
-            ) : featured ? (
-              <Suspense fallback={<FeaturedSkeleton />}>
-                <FeaturedSeason highlight={featured.highlight} altSystem={featured.system} />
+            ) : removal ? (
+              <Suspense fallback={<CardSkeleton />}>
+                <RemoveDriver
+                  seasons={seasons}
+                  year={removal.year}
+                  excluded={removal.excluded}
+                  onYearChange={(year) => setChosen(withoutChampion(seasons, year))}
+                  onExcludedChange={(excluded) => setChosen({ year: removal.year, excluded })}
+                />
               </Suspense>
-            ) : !highlightsQuery.isPending ? null : (
-              <FeaturedSkeleton />
+            ) : (
+              <CardSkeleton />
             )}
           </div>
         </section>
 
+        {highlightsQuery.isError && (
+          <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
+            <ErrorPanel
+              title={t('home.loadError')}
+              detail=""
+              onRetry={() => void highlightsQuery.refetch()}
+            />
+          </div>
+        )}
         {highlights.length > 0 && latestYear !== null && (
           <SeasonStrip highlights={highlights} latestYear={latestYear} />
         )}
@@ -112,8 +139,8 @@ export function HomePage() {
   )
 }
 
-function FeaturedSkeleton() {
-  return <div aria-busy="true" className="h-[460px] border border-border bg-surface motion-safe:animate-pulse" />
+function CardSkeleton() {
+  return <div aria-busy="true" className="h-[600px] border border-border bg-surface motion-safe:animate-pulse" />
 }
 
 function SeasonStrip({ highlights, latestYear }: { highlights: readonly Highlight[]; latestYear: number }) {
@@ -142,7 +169,9 @@ function SeasonStrip({ highlights, latestYear }: { highlights: readonly Highligh
           <h2 id="strip-heading" className="m-0 text-3xl font-bold tracking-[-0.03em] text-text sm:text-4xl">
             {t('home.cardsHeading')}
           </h2>
-          <p className="m-0 max-w-xl text-sm text-muted">{t('home.timelineHint')}</p>
+          <p className="m-0 max-w-xl text-sm text-muted">
+            {t('home.timelineHint')}
+          </p>
         </div>
         {/* Large previous/next targets: the strip marks are narrow, so these are the touch and keyboard path. */}
         <div className="flex items-center gap-3">

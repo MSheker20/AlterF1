@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Highlight, SeasonSummary } from '../api/types'
 import { HomePage } from './HomePage'
@@ -44,10 +44,32 @@ const HIGHLIGHTS: Highlight[] = [
   },
 ]
 
-function standings(system: string, rows: [string, string, string, number][]) {
+type Row = [driverId: string, driverName: string, driverCode: string, points: number]
+
+const ENTRANTS_2008: Row[] = [
+  ['lewis-hamilton', 'Lewis Hamilton', 'HAM', 98],
+  ['felipe-massa', 'Felipe Massa', 'MAS', 97],
+  ['kimi-raikkonen', 'Kimi Räikkönen', 'RAI', 75],
+]
+
+function standings(excluded: string[]) {
+  const rows = ENTRANTS_2008.filter(([id]) => !excluded.includes(id))
+  const champion = { driverId: rows[0][0], driverName: rows[0][1], points: rows[0][3] }
   return {
     season: 2008,
-    system,
+    system: '2003',
+    champion,
+    realChampion: { driverId: 'lewis-hamilton', driverName: 'Lewis Hamilton', points: 98 },
+    championChanged: champion.driverId !== 'lewis-hamilton',
+    scenario: { excludedDrivers: excluded },
+    entrants: ENTRANTS_2008.map(([driverId, driverName, driverCode]) => ({
+      driverId,
+      driverName,
+      driverCode,
+      constructorId: 'ferrari',
+      constructorName: 'Ferrari',
+      excluded: excluded.includes(driverId),
+    })),
     standings: rows.map(([driverId, driverName, driverCode, points], i) => ({
       position: i + 1,
       realPosition: null,
@@ -66,17 +88,6 @@ function standings(system: string, rows: [string, string, string, number][]) {
   }
 }
 
-const STANDINGS_2008: Record<string, unknown> = {
-  '2003': standings('2003', [
-    ['lewis-hamilton', 'Lewis Hamilton', 'HAM', 98],
-    ['felipe-massa', 'Felipe Massa', 'MAS', 97],
-  ]),
-  '1961': standings('1961', [
-    ['felipe-massa', 'Felipe Massa', 'MAS', 70],
-    ['lewis-hamilton', 'Lewis Hamilton', 'HAM', 68],
-  ]),
-}
-
 function jsonResponse(body: unknown, status = 200) {
   return Promise.resolve({ ok: status < 300, status, statusText: 'OK', json: async () => body })
 }
@@ -93,18 +104,16 @@ function stubApi(highlightsStatus = 200) {
       if (url === '/api/v1/seasons') {
         return jsonResponse(SEASONS)
       }
-      const match = /^\/api\/v1\/seasons\/2008\/standings\?system=(\d{4})$/.exec(url)
-      if (match && STANDINGS_2008[match[1]]) {
-        return jsonResponse(STANDINGS_2008[match[1]])
+      const match = /^\/api\/v1\/seasons\/2008\/standings\?system=2003(?:&exclude=(.+))?$/.exec(url)
+      if (match) {
+        return jsonResponse(standings(match[1] ? decodeURIComponent(match[1]).split(',') : []))
+      }
+      if (url.includes('/standings')) {
+        return jsonResponse({ title: 'Not Found', status: 404 }, 404)
       }
       return jsonResponse({ status: 'UP' })
     }),
   )
-}
-
-function LocationProbe() {
-  const location = useLocation()
-  return <div data-testid="location">{`${location.pathname}${location.search}`}</div>
 }
 
 function renderHome() {
@@ -114,7 +123,6 @@ function renderHome() {
       <MemoryRouter initialEntries={['/']}>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="*" element={<LocationProbe />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -134,7 +142,6 @@ describe('HomePage', () => {
     const marks = within(strip).getAllByRole('button')
     expect(marks.map((m) => m.getAttribute('aria-label'))).toEqual(['1988', '2008'])
     expect(within(strip).getByRole('button', { name: '2008' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText(/In 2 seasons/)).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: '2008 under 1961 rules: Felipe Massa instead of Lewis Hamilton' }),
     ).toHaveAttribute('href', '/season/2008?system=1961')
@@ -154,38 +161,57 @@ describe('HomePage', () => {
     expect(screen.getByRole('button', { name: 'Next changed season' })).toBeDisabled()
   })
 
-  it('features the biggest swing and flips it between the two systems', async () => {
+  it('opens with the newest champion removed, under that season’s own rules', async () => {
     stubApi()
     renderHome()
 
-    // Both seasons drop the real champion to P2; the tie goes to the newer one.
-    const open = await screen.findByRole('link', { name: 'Open the 2008 season' })
-    expect(open).toHaveAttribute('href', '/season/2008?system=2003')
-
-    await userEvent.click(screen.getByRole('button', { name: 'Show the standings under 1961 rules' }))
-
-    expect(screen.getByRole('button', { name: 'Show the standings under 1961 rules' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(screen.getByRole('button', { name: 'Play animation' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Open the 2008 season' })).toHaveAttribute(
+    expect(
+      await screen.findByText(
+        'Without Hamilton, Felipe Massa is the 2008 champion instead of Lewis Hamilton.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See the full 2008 standings' })).toHaveAttribute(
       'href',
-      '/season/2008?system=1961',
+      '/season/2008?system=2003&exclude=lewis-hamilton',
     )
-    const rows = await screen.findAllByRole('listitem')
-    expect(within(rows[0]).getByText('MAS')).toBeInTheDocument()
   })
 
-  it('opens a season from the year picker', async () => {
+  it('removes and restores drivers from the card', async () => {
+    stubApi()
+    renderHome()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Put Lewis Hamilton back' }))
+    expect(
+      await screen.findByText('Lewis Hamilton is the 2008 champion. Remove a driver to see what changes.'),
+    ).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Felipe Massa' }))
+    expect(
+      await screen.findByText('Without Massa, Lewis Hamilton is still the 2008 champion.'),
+    ).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Lewis Hamilton' }))
+    expect(
+      await screen.findByText(
+        'Without Massa and Hamilton, Kimi Räikkönen is the 2008 champion instead of Lewis Hamilton.',
+      ),
+    ).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Put everyone back' }))
+    expect(await screen.findByText('Nobody removed yet')).toBeInTheDocument()
+  })
+
+  it('starts another season from its own champion', async () => {
     stubApi()
     renderHome()
 
     const select = await screen.findByRole('combobox', { name: 'Season' })
-    await screen.findByRole('option', { name: '1988' })
     await userEvent.selectOptions(select, '1988')
 
-    expect(await screen.findByTestId('location')).toHaveTextContent('/season/1988')
+    expect(screen.getByRole('link', { name: 'See the full 1988 standings' })).toHaveAttribute(
+      'href',
+      '/season/1988?system=1961&exclude=ayrton-senna',
+    )
   })
 
   it('shows a retryable error when highlights fail', async () => {
