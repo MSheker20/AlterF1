@@ -24,7 +24,6 @@ import {
   createDefaultScenario,
   customFromRules,
   defaultSystemForYear,
-  isKnownSystemId,
   parseScenario,
   scenarioForYearChange,
   scenarioToParams,
@@ -267,15 +266,13 @@ export function SeasonLayout({ mode = 'drivers', children }: SeasonLayoutProps) 
   const handleYearChange = useCallback(
     (nextYear: number) => {
       setScenarioOpen(false)
-      const rawSystem = searchParams.get('system')?.trim()
-      const hasExplicitSystem = isKnownSystemId(rawSystem)
-      const nextScenario = scenarioForYearChange(scenario, hasExplicitSystem, nextYear)
+      const nextScenario = scenarioForYearChange(scenario, parsedYear, nextYear)
       const tabSuffix = getTabSuffix(location.pathname)
       const basePath =
         mode === 'constructors' ? `/season/${nextYear}/constructors` : `/season/${nextYear}`
       navigate(to(`${basePath}${tabSuffix}?${scenarioToParams(nextScenario).toString()}`))
     },
-    [location.pathname, mode, navigate, scenario, searchParams, to],
+    [location.pathname, mode, navigate, parsedYear, scenario, to],
   )
 
   const handleResetScenario = useCallback(() => {

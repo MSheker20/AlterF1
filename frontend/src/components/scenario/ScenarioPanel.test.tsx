@@ -281,7 +281,7 @@ describe('ScenarioPanel', () => {
     })
 
     const afterReset = new URLSearchParams(screen.getByTestId('search-probe').textContent ?? '')
-    expect(afterReset.get('system')).toBe('1991')
+    expect(afterReset.get('system')).toBe('2010')
     expect(afterReset.has('custom')).toBe(false)
   })
 

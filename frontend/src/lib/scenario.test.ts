@@ -105,7 +105,7 @@ describe('scenario URL state', () => {
 
     const parsed = parseScenario(params, defaultSystemForYear(2023))
     expect(parsed).toEqual({
-      system: '1991',
+      system: '2010',
       preset: 'historical',
       exclude: ['max-verstappen'],
       skip: [2, 5],
@@ -135,7 +135,7 @@ describe('scenario URL state', () => {
       ),
     )
 
-    const next = scenarioForYearChange(current, true, 1988)
+    const next = scenarioForYearChange(current, 2023, 1988)
     expect(next.exclude).toEqual([])
     expect(next.skip).toEqual([])
     expect(next.system).toBe('custom')
@@ -144,11 +144,37 @@ describe('scenario URL state', () => {
     expect(next.fl).toBe(false)
     expect(next.custom).toEqual(current.custom)
 
-    const implicit = parseScenario(new URLSearchParams('exclude=ayrton-senna&preset=all'), '2010')
-    const switchedToModern = scenarioForYearChange(implicit, false, 2023)
-    expect(switchedToModern.system).toBe('1991')
+    // On the season's own rules (explicit in the URL or not), the next season gets its own rules.
+    const ownRules = parseScenario(
+      new URLSearchParams('system=1961&exclude=ayrton-senna&preset=all'),
+      defaultSystemForYear(1988),
+    )
+    const switchedToModern = scenarioForYearChange(ownRules, 1988, 2023)
+    expect(switchedToModern.system).toBe('2010')
     expect(switchedToModern.preset).toBe('all')
     expect(switchedToModern.exclude).toEqual([])
+  })
+
+  it('keeps a system picked on purpose when the season changes', () => {
+    const picked = createDefaultScenario('1991')
+    expect(scenarioForYearChange(picked, 1988, 2008).system).toBe('1991')
+  })
+
+  it.each([
+    [1950, '1950'],
+    [1960, '1950'],
+    [1961, '1961'],
+    [1990, '1961'],
+    [1991, '1991'],
+    [2002, '1991'],
+    [2003, '2003'],
+    [2009, '2003'],
+    [2010, '2010'],
+    [2026, '2010'],
+    [1949, '2010'],
+    [null, '2010'],
+  ])('opens season %s under its own rules (%s)', (year, system) => {
+    expect(defaultSystemForYear(year)).toBe(system)
   })
 
   it('validates custom points strings', () => {
