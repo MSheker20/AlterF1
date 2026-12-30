@@ -161,7 +161,10 @@ export function SeasonLayout({ mode = 'drivers', children }: SeasonLayoutProps) 
     return driverStandingsQuery.data ? normalizeDriverStandings(driverStandingsQuery.data) : null
   }, [mode, constructorStandingsQuery.data, driverStandingsQuery.data])
 
-  const [scenarioOpen, setScenarioOpen] = useState(false)
+  // The home page's scenario button lands here with the panel already open.
+  const [scenarioOpen, setScenarioOpen] = useState(
+    () => (location.state as { openScenario?: boolean } | null)?.openScenario === true,
+  )
   const scenarioButtonRef = useRef<HTMLButtonElement | null>(null)
   const headerRef = useRef<HTMLElement | null>(null)
 

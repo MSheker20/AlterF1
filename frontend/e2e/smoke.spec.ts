@@ -5,7 +5,7 @@ test.describe('AlterF1 smoke tests', () => {
     await page.goto('/')
 
     await expect(
-      page.getByRole('heading', { level: 1, name: /Take a driver out\./ }),
+      page.getByRole('heading', { level: 1, name: /Change the rules, drop a driver\./ }),
     ).toBeVisible()
 
     // The strip marks every changed season; picking 1988 lists its alternative champions.
@@ -32,26 +32,31 @@ test.describe('AlterF1 smoke tests', () => {
     await expect(firstRow).toContainText('PRO')
   })
 
-  test('removing a driver on the home page changes the champion and carries over', async ({ page }) => {
+  test('home page rules and removed drivers carry over to the scenario screen', async ({ page }) => {
     await page.goto('/')
 
-    const seasonSelect = page.getByRole('combobox', { name: 'Season' })
-    await expect(seasonSelect).toBeEnabled()
-    await seasonSelect.selectOption('2021')
+    // Opens on 2008 under the 1991 rules, where the rules alone move the title.
+    const result = page.getByRole('status', { name: 'Result' })
+    await expect(result).toContainText('Felipe Massa')
+    await expect(result).toContainText('Lewis Hamilton')
 
-    // A season starts without its champion; Verstappen back in and Hamilton out keeps the title.
-    await expect(
-      page.getByText('Without Verstappen, Lewis Hamilton is the 2021 champion instead of Max Verstappen.'),
-    ).toBeAttached()
-    await page.getByRole('button', { name: 'Put Max Verstappen back' }).click()
-    await page.getByRole('button', { name: 'Remove Lewis Hamilton' }).click()
-    await expect(
-      page.getByText('Without Hamilton, Max Verstappen is still the 2021 champion.'),
-    ).toBeAttached()
+    // Another season starts under its own rules with everyone in.
+    await page.getByRole('combobox', { name: 'Season' }).selectOption('2021')
+    await expect(result).toContainText('Real champion')
+    await expect(result).toContainText('Max Verstappen')
 
-    await page.getByRole('link', { name: 'See the full 2021 standings' }).click()
-    await expect(page).toHaveURL(/\/season\/2021\?system=2010&exclude=lewis-hamilton$/)
-    await expect(page.getByRole('heading', { level: 1, name: /2021 season/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Remove Max Verstappen' }).click()
+    await expect(result).toContainText('Champion without Verstappen')
+    await expect(result).toContainText('Lewis Hamilton')
+
+    await page.getByRole('button', { name: /^2003 rules/ }).click()
+    await expect(result).toContainText('Champion under 2003 rules, without Verstappen')
+
+    await page.getByRole('link', { name: 'Open in the scenario screen' }).click()
+    await expect(page).toHaveURL(/\/season\/2021\?system=2003&exclude=max-verstappen$/)
+    const dialog = page.getByRole('dialog', { name: 'Scenario' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('checkbox', { name: 'Max Verstappen' })).toBeChecked()
   })
 
   test('a season opens under the rules of its own year', async ({ page }) => {

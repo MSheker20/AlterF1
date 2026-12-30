@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Highlight, SeasonSummary } from '../api/types'
 import { HomePage } from './HomePage'
@@ -46,23 +46,43 @@ const HIGHLIGHTS: Highlight[] = [
 
 type Row = [driverId: string, driverName: string, driverCode: string, points: number]
 
-const ENTRANTS_2008: Row[] = [
-  ['lewis-hamilton', 'Lewis Hamilton', 'HAM', 98],
-  ['felipe-massa', 'Felipe Massa', 'MAS', 97],
-  ['kimi-raikkonen', 'Kimi Räikkönen', 'RAI', 75],
-]
+const HAMILTON = (points: number): Row => ['lewis-hamilton', 'Lewis Hamilton', 'HAM', points]
+const MASSA = (points: number): Row => ['felipe-massa', 'Felipe Massa', 'MAS', points]
+const RAIKKONEN = (points: number): Row => ['kimi-raikkonen', 'Kimi Räikkönen', 'RAI', points]
 
-function standings(excluded: string[]) {
-  const rows = ENTRANTS_2008.filter(([id]) => !excluded.includes(id))
+/** 2008: Massa wins under the 1991 rules, Hamilton under the season's own 2003 rules. */
+const ROWS_2008: Record<string, Row[]> = {
+  '1991': [MASSA(83), HAMILTON(80), RAIKKONEN(56)],
+  '2003': [HAMILTON(98), MASSA(97), RAIKKONEN(75)],
+}
+
+function compare(excluded: string[]) {
+  const systems = ['1950', '1961', '1991', '2003', '2010'].map((id) => {
+    const rows = ROWS_2008[id] ?? ROWS_2008['2003']
+    const [driverId, driverName, , points] = rows.filter(([d]) => !excluded.includes(d))[0]
+    return { id, champion: { driverId, driverName, points }, championChanged: driverId !== 'lewis-hamilton' }
+  })
+  return { season: 2008, realSystem: '2003', systems, drivers: [] }
+}
+
+function standings(system: string, excluded: string[]) {
+  const all = ROWS_2008[system]
+  const rows = all.filter(([id]) => !excluded.includes(id))
   const champion = { driverId: rows[0][0], driverName: rows[0][1], points: rows[0][3] }
   return {
     season: 2008,
-    system: '2003',
+    system,
+    rules: {
+      racePoints: [10, 6, 4, 3, 2, 1],
+      sprintPoints: [],
+      fastestLap: null,
+      bestResults: { type: 'all' },
+    },
     champion,
     realChampion: { driverId: 'lewis-hamilton', driverName: 'Lewis Hamilton', points: 98 },
     championChanged: champion.driverId !== 'lewis-hamilton',
     scenario: { excludedDrivers: excluded },
-    entrants: ENTRANTS_2008.map(([driverId, driverName, driverCode]) => ({
+    entrants: all.map(([driverId, driverName, driverCode]) => ({
       driverId,
       driverName,
       driverCode,
@@ -104,16 +124,28 @@ function stubApi(highlightsStatus = 200) {
       if (url === '/api/v1/seasons') {
         return jsonResponse(SEASONS)
       }
-      const match = /^\/api\/v1\/seasons\/2008\/standings\?system=2003(?:&exclude=(.+))?$/.exec(url)
-      if (match) {
-        return jsonResponse(standings(match[1] ? decodeURIComponent(match[1]).split(',') : []))
+      if (url === '/api/v1/systems') {
+        return jsonResponse([{ id: '1991', firstSeason: 1991, lastSeason: 2002, racePoints: [10, 6, 4, 3, 2, 1] }])
       }
-      if (url.includes('/standings')) {
+      const { pathname, searchParams } = new URL(url, 'http://localhost')
+      const excluded = searchParams.get('exclude')?.split(',') ?? []
+      if (pathname === '/api/v1/seasons/2008/compare') {
+        return jsonResponse(compare(excluded))
+      }
+      if (pathname === '/api/v1/seasons/2008/standings') {
+        return jsonResponse(standings(searchParams.get('system') ?? '', excluded))
+      }
+      if (/\/(standings|compare)/.test(url)) {
         return jsonResponse({ title: 'Not Found', status: 404 }, 404)
       }
       return jsonResponse({ status: 'UP' })
     }),
   )
+}
+
+function LocationProbe() {
+  const { pathname, search, state } = useLocation()
+  return <div data-testid="season">{`${pathname}${search} ${JSON.stringify(state)}`}</div>
 }
 
 function renderHome() {
@@ -123,6 +155,7 @@ function renderHome() {
       <MemoryRouter initialEntries={['/']}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/season/:year" element={<LocationProbe />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -161,56 +194,86 @@ describe('HomePage', () => {
     expect(screen.getByRole('button', { name: 'Next changed season' })).toBeDisabled()
   })
 
-  it('opens with the newest champion removed, under that season’s own rules', async () => {
+  it('opens on other rules moving the title and hands the calculation to the scenario screen', async () => {
     stubApi()
     renderHome()
 
-    expect(
-      await screen.findByText(
-        'Without Hamilton, Felipe Massa is the 2008 champion instead of Lewis Hamilton.',
-      ),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'See the full 2008 standings' })).toHaveAttribute(
-      'href',
-      '/season/2008?system=2003&exclude=lewis-hamilton',
+    const result = await screen.findByText('Champion under 1991 rules')
+    expect(result.closest('[role="status"]')).toHaveTextContent('Felipe MassaIn reality: Lewis Hamilton')
+
+    const rules = screen.getByRole('group', { name: 'Change the rules' })
+    expect(within(rules).getByRole('button', { pressed: true })).toHaveTextContent('1991 rules 10-6-4-3-2-1Massa')
+    expect(within(rules).getByRole('button', { name: /^2003 rules/ })).toHaveTextContent(
+      "2003 rules that year's rules Hamilton",
     )
+
+    expect(screen.getByRole('link', { name: 'Full 2008 standings' })).toHaveAttribute(
+      'href',
+      '/season/2008?system=1991',
+    )
+    expect(screen.getByRole('link', { name: 'Build your own points system' })).toHaveAttribute(
+      'href',
+      `/season/2008?system=custom&custom=${encodeURIComponent('10,6,4,3,2,1')}`,
+    )
+
+    await userEvent.click(screen.getByRole('link', { name: 'Open in the scenario screen' }))
+    expect(screen.getByTestId('season')).toHaveTextContent('/season/2008?system=1991 {"openScenario":true}')
   })
 
-  it('removes and restores drivers from the card', async () => {
+  it('changes the rules and the drivers together', async () => {
     stubApi()
     renderHome()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Put Lewis Hamilton back' }))
-    expect(
-      await screen.findByText('Lewis Hamilton is the 2008 champion. Remove a driver to see what changes.'),
-    ).toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Remove Felipe Massa' }))
-    expect(
-      await screen.findByText('Without Massa, Lewis Hamilton is still the 2008 champion.'),
-    ).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: /^2003 rules/ }))
+    const status = () => screen.getByRole('status', { name: 'Result' })
+    await waitFor(() => expect(status()).toHaveTextContent('Real championLewis Hamilton'))
 
     await userEvent.click(screen.getByRole('button', { name: 'Remove Lewis Hamilton' }))
-    expect(
-      await screen.findByText(
-        'Without Massa and Hamilton, Kimi Räikkönen is the 2008 champion instead of Lewis Hamilton.',
+    await waitFor(() =>
+      expect(status()).toHaveTextContent('Champion without HamiltonFelipe MassaIn reality: Lewis Hamilton'),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: /^1991 rules/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Felipe Massa' }))
+    await waitFor(() =>
+      expect(status()).toHaveTextContent(
+        'Champion under 1991 rules, without Massa and HamiltonKimi Räikkönen',
       ),
-    ).toBeInTheDocument()
+    )
+    expect(screen.getByRole('link', { name: 'Full 2008 standings' })).toHaveAttribute(
+      'href',
+      `/season/2008?system=1991&exclude=${encodeURIComponent('felipe-massa,lewis-hamilton')}`,
+    )
 
     await userEvent.click(screen.getByRole('button', { name: 'Put everyone back' }))
-    expect(await screen.findByText('Nobody removed yet')).toBeInTheDocument()
+    await waitFor(() => expect(status()).toHaveTextContent('Champion under 1991 rulesFelipe Massa'))
+    expect(screen.queryByRole('group', { name: 'Removed drivers' })).not.toBeInTheDocument()
   })
 
-  it('starts another season from its own champion', async () => {
+  it('starts another season under its own rules with everyone in', async () => {
     stubApi()
     renderHome()
 
-    const select = await screen.findByRole('combobox', { name: 'Season' })
-    await userEvent.selectOptions(select, '1988')
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Felipe Massa' }))
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Season' }), '1988')
 
-    expect(screen.getByRole('link', { name: 'See the full 1988 standings' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Full 1988 standings' })).toHaveAttribute(
       'href',
-      '/season/1988?system=1961&exclude=ayrton-senna',
+      '/season/1988?system=1961',
+    )
+    expect(screen.getByRole('button', { name: 'Previous season' })).toBeDisabled()
+  })
+
+  it('loads an example', async () => {
+    stubApi()
+    renderHome()
+
+    const example = await screen.findByRole('button', { name: '2021 without Verstappen' })
+    await userEvent.click(example)
+    expect(example).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByRole('link', { name: 'Full 2021 standings' })).toHaveAttribute(
+      'href',
+      '/season/2021?system=2010&exclude=max-verstappen',
     )
   })
 

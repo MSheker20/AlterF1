@@ -307,7 +307,7 @@ function LocationProbe() {
   return <div data-testid="location-probe">{`${location.pathname}${location.search}`}</div>
 }
 
-function renderSeasonPage(initialEntry: string) {
+function renderSeasonPage(initialEntry: string | { pathname: string; search: string; state: unknown }) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -542,6 +542,11 @@ describe('SeasonPage', () => {
     await user.click(screen.getByRole('button', { name: 'All' }))
     expect(await screen.findByText('Database unavailable.')).toBeInTheDocument()
     expect(screen.queryByText('Same champion: Verstappen (210)')).not.toBeInTheDocument()
+  })
+
+  it('opens with the scenario panel already open when the home page asks for it', async () => {
+    renderSeasonPage({ pathname: '/season/2021', search: '?system=2010', state: { openScenario: true } })
+    expect(await screen.findByRole('dialog', { name: 'Scenario' })).toBeInTheDocument()
   })
 
   it('closes the scenario panel and resets its local state when the season year changes', async () => {
