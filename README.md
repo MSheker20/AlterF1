@@ -8,7 +8,7 @@
 Formula 1 season since 1950, scores it again under that year's rules and shows the new champion. It
 can also replay every season under five historical points systems.
 
-![Home page: the 2026 season without its champion](docs/home.png)
+![Home page: the 2008 season recalculated under 1991 rules](docs/home.png)
 
 ## What changes
 
@@ -20,8 +20,9 @@ can also replay every season under five historical points systems.
 | 2008 | Lewis Hamilton (98) | Felipe Massa under 1950, 1961 and 1991 rules |
 | 2016 | Nico Rosberg (385) | Lewis Hamilton under 1950, 1961 and 1991 rules |
 
-The home page opens on the newest decided season with its champion taken out. Pick another season,
-remove or restore any driver, and open the full standings with the same drivers removed. Below it, a
+The home page puts both changes in one panel: pick a season, switch between the five points systems
+(each shows its own champion) and remove any driver. The same rules and drivers carry over to the
+full standings and to the scenario screen, where races and bonus points can change too. Below it, a
 strip runs from 1950 to today and marks every season whose champion changes under another points
 system; pick one to see who wins instead.
 

@@ -4,40 +4,35 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useHighlights } from '../api/highlights'
 import { useSeasons } from '../api/standings'
-import type { Highlight, SeasonSummary } from '../api/types'
+import type { Highlight } from '../api/types'
+import type { Calculation } from '../components/home/SeasonCalculator'
 import { SimplePage } from '../components/layout/SiteChrome'
 import { ErrorPanel } from '../components/season/ErrorPanel'
 import { useLocalizedPath } from '../i18n/useLocalizedPath'
 import { formatPoints, getSurname } from '../lib/format'
 import { teamColor } from '../lib/teamColors'
 
-// The card pulls in the motion library; loading it apart keeps the hero text on first paint.
-const RemoveDriver = lazy(() =>
-  import('../components/home/RemoveDriver').then((m) => ({ default: m.RemoveDriver })),
+// The calculator pulls in the motion library; loading it apart keeps the hero text on first paint.
+const SeasonCalculator = lazy(() =>
+  import('../components/home/SeasonCalculator').then((m) => ({ default: m.SeasonCalculator })),
 )
 
 /**
- * One-tap starting points; the result itself is always computed by the API. Webber and Kubica were
- * not champions, yet without them the title goes to someone else.
+ * One-tap starting points, for both things the page can change; the result is always computed by
+ * the API. The page opens on the first one, where other rules alone move the title.
  */
-const EXAMPLES: readonly { year: number; driverId: string; surname: string }[] = [
-  { year: 2021, driverId: 'max-verstappen', surname: 'Verstappen' },
-  { year: 2012, driverId: 'mark-webber', surname: 'Webber' },
-  { year: 2008, driverId: 'robert-kubica', surname: 'Kubica' },
+const EXAMPLES: readonly (Calculation & { surname?: string })[] = [
+  { year: 2008, system: '1991', excluded: [] },
+  { year: 1988, system: '2010', excluded: [] },
+  { year: 2021, system: '2010', excluded: ['max-verstappen'], surname: 'Verstappen' },
+  { year: 2012, system: '2010', excluded: ['mark-webber'], surname: 'Webber' },
 ]
 
-interface Removal {
-  year: number
-  excluded: string[]
+function sameCalculation(a: Calculation, b: Calculation): boolean {
+  return a.year === b.year && a.system === b.system && a.excluded.join() === b.excluded.join()
 }
 
-/** Opens on the newest decided season with its champion already out, so the idea shows at once. */
-function withoutChampion(seasons: readonly SeasonSummary[], year: number): Removal {
-  const champion = seasons.find((s) => s.year === year)?.champion
-  return { year, excluded: champion ? [champion.driverId] : [] }
-}
-
-/** Home page: remove a driver from a season (main feature), then the seasons the rules change. */
+/** Home page: recalculate a season with other rules or without a driver, then the seasons rules change. */
 export function HomePage() {
   const { t } = useTranslation()
   const highlightsQuery = useHighlights()
@@ -46,81 +41,54 @@ export function HomePage() {
   const highlights = highlightsQuery.data ?? []
   const seasons = seasonsQuery.data ?? []
   const latestYear = seasons.reduce((max, s) => Math.max(max, s.year), 0) || null
-  const latestDecided = seasons.reduce((max, s) => (s.champion ? Math.max(max, s.year) : max), 0)
 
-  const [chosen, setChosen] = useState<Removal | null>(null)
-  const startYear = latestDecided || latestYear
-  const removal = chosen ?? (startYear !== null ? withoutChampion(seasons, startYear) : null)
+  const [calculation, setCalculation] = useState<Calculation>(EXAMPLES[0])
 
   return (
     <SimplePage>
       <main className="flex-1">
-        <section className="bg-grid relative border-b border-border">
-          <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14 lg:py-20">
-            <div className="hero-enter flex flex-col gap-7">
-              {latestYear !== null && (
-                <p className="eyebrow m-0">
-                  {t('home.eyebrow', { latest: latestYear, count: seasons.length })}
-                </p>
-              )}
-              <h1 className="m-0 text-[clamp(2.4rem,6.4vw,5rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance text-text">
-                {t('home.title')} <span className="text-accent">{t('home.titleAccent')}</span>
-              </h1>
-              <p className="m-0 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-                {t('home.intro')}
-              </p>
-              <div className="flex flex-col gap-3">
-                <span id="examples-label" className="eyebrow">
-                  {t('home.examplesLabel')}
-                </span>
-                <div role="group" aria-labelledby="examples-label" className="flex flex-wrap gap-2">
-                  {EXAMPLES.map(({ year, driverId, surname }) => {
-                    const active =
-                      removal?.year === year &&
-                      removal.excluded.length === 1 &&
-                      removal.excluded[0] === driverId
-                    return (
-                      <button
-                        key={year}
-                        type="button"
-                        aria-pressed={active}
-                        disabled={removal === null}
-                        onClick={() => setChosen({ year, excluded: [driverId] })}
-                        className={`h-11 cursor-pointer border px-4 text-sm font-medium text-text transition-colors active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${
-                          active
-                            ? 'border-accent bg-accent/10'
-                            : 'border-border bg-surface hover:border-border-strong'
-                        }`}
-                      >
-                        {t('home.exampleLink', { year, surname })}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {seasonsQuery.isError ? (
-              <ErrorPanel
-                title={t('home.seasonsError')}
-                detail=""
-                onRetry={() => void seasonsQuery.refetch()}
-              />
-            ) : removal ? (
-              <Suspense fallback={<CardSkeleton />}>
-                <RemoveDriver
-                  seasons={seasons}
-                  year={removal.year}
-                  excluded={removal.excluded}
-                  onYearChange={(year) => setChosen(withoutChampion(seasons, year))}
-                  onExcludedChange={(excluded) => setChosen({ year: removal.year, excluded })}
-                />
-              </Suspense>
-            ) : (
-              <CardSkeleton />
-            )}
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
+          <div className="hero-enter flex flex-col gap-5">
+            <h1 className="m-0 text-[clamp(2.25rem,5vw,4.25rem)] leading-none font-bold tracking-[-0.045em] text-balance text-text">
+              <span className="block">{t('home.title')}</span> <span className="block">{t('home.titleSecond')}</span>
+            </h1>
+            <p className="m-0 max-w-3xl text-[17px] leading-relaxed text-muted">{t('home.intro')}</p>
           </div>
-        </section>
+
+          <div role="group" aria-labelledby="examples-label" className="flex flex-wrap items-center gap-2">
+            <span id="examples-label" className="mr-2 text-sm text-muted">
+              {t('home.examplesLabel')}
+            </span>
+            {EXAMPLES.map(({ surname, ...example }) => {
+              const active = sameCalculation(calculation, example)
+              return (
+                <button
+                  key={example.year}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCalculation(example)}
+                  className={`h-11 cursor-pointer border px-4 text-sm font-medium text-text transition-colors active:translate-y-px ${
+                    active ? 'border-accent bg-accent/10' : 'border-border-strong bg-surface hover:border-muted'
+                  }`}
+                >
+                  {surname
+                    ? t('home.exampleDriver', { year: example.year, surname })
+                    : t('home.exampleRules', { year: example.year, system: example.system })}
+                </button>
+              )
+            })}
+          </div>
+
+          {seasonsQuery.isError ? (
+            <ErrorPanel title={t('home.seasonsError')} detail="" onRetry={() => void seasonsQuery.refetch()} />
+          ) : seasonsQuery.data ? (
+            <Suspense fallback={<CalculatorSkeleton />}>
+              <SeasonCalculator seasons={seasons} value={calculation} onChange={setCalculation} />
+            </Suspense>
+          ) : (
+            <CalculatorSkeleton />
+          )}
+        </div>
 
         {highlightsQuery.isError && (
           <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
@@ -139,8 +107,13 @@ export function HomePage() {
   )
 }
 
-function CardSkeleton() {
-  return <div aria-busy="true" className="h-[600px] border border-border bg-surface motion-safe:animate-pulse" />
+function CalculatorSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      className="h-[1080px] border border-border bg-surface motion-safe:animate-pulse lg:h-[650px]"
+    />
+  )
 }
 
 function SeasonStrip({ highlights, latestYear }: { highlights: readonly Highlight[]; latestYear: number }) {
@@ -167,7 +140,7 @@ function SeasonStrip({ highlights, latestYear }: { highlights: readonly Highligh
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-3">
           <h2 id="strip-heading" className="m-0 text-3xl font-bold tracking-[-0.03em] text-text sm:text-4xl">
-            {t('home.cardsHeading')}
+            {t('home.cardsHeading', { count: highlights.length })}
           </h2>
           <p className="m-0 max-w-xl text-sm text-muted">
             {t('home.timelineHint')}
@@ -175,9 +148,6 @@ function SeasonStrip({ highlights, latestYear }: { highlights: readonly Highligh
         </div>
         {/* Large previous/next targets: the strip marks are narrow, so these are the touch and keyboard path. */}
         <div className="flex items-center gap-3">
-          <span className="num text-sm text-muted">
-            <span className="text-accent-text">{highlights.length}</span> / {years.length}
-          </span>
           <div className="flex border border-border">
             <StepButton
               label={t('home.prevSeason')}
